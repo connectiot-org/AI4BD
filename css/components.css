@@ -436,6 +436,11 @@
     color: var(--bd-text-title);
 }
 
+select.ios-form-input option {
+    background-color: #012b24 !important; /* rich dark teal card color */
+    color: #ffffff !important; /* white text color */
+}
+
 /* Timeline Layout */
 .timeline {
     position: relative;

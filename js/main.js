@@ -202,8 +202,6 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Quality Data Segments Selector
         qualitySegments.forEach(seg => {
-            qualitySegments.forEach(s => s.classList.remove('active'));
-            seg.classList.add('active');
             seg.addEventListener('click', () => {
                 qualitySegments.forEach(s => s.classList.remove('active'));
                 seg.classList.add('active');
