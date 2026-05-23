@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI4BD Accelerate opens doors to artificial intelligence for Bangladeshi engineering talent and connects global investors with elite tech builders. Join us today.">
+    <title>AI4BD - Bangladesh Tech Talent Accelerator</title>
+    
+    <!-- External Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    
+    <!-- Page Specific Styles -->
+    <style>
+        /* Hero Section (Reference Image inspired) */
+        .hero {
+            min-height: 95vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            background: linear-gradient(135deg, var(--bd-dark-bg) 0%, #001f1a 100%);
+            border-bottom: 1px solid var(--bd-teal-border);
+            padding-top: 6.5rem;
+            overflow: hidden;
+        }
+
+        .hero-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.12;
+        }
+
+        .hero-container {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        @media (max-width: 992px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 2.5rem;
+            }
+        }
+
+        .hero-content {
+            max-width: 780px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: rgba(0, 229, 163, 0.08);
+            border: 1px solid rgba(0, 229, 163, 0.2);
+            color: var(--bd-mint-accent);
+            border-radius: var(--radius-bd-pill);
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: none;
+            letter-spacing: 0.02em;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-content h1 {
+            color: var(--bd-text-title);
+            margin-bottom: 1.5rem;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            font-size: clamp(2.5rem, 5vw, 4.25rem);
+        }
+
+        .hero-content h1 span.glowing-text {
+            color: var(--bd-mint-accent);
+            text-shadow: 0 0 20px rgba(0, 229, 163, 0.15);
+        }
+
+        .hero-content p {
+            color: var(--bd-text-body);
+            font-size: clamp(1.05rem, 1.8vw, 1.15rem);
+            margin-bottom: 2.5rem;
+            line-height: 1.65;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        @media (max-width: 992px) {
+            .hero-actions {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-actions {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            .hero-actions .btn {
+                width: 100%;
+            }
+        }
+
+        .hero-illustration {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* iOS-Style Clean Dark Mock Card */
+        .hero-visual-card {
+            background-color: var(--bd-teal-card);
+            border: 1px solid var(--bd-teal-border);
+            border-radius: 18px;
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: var(--bd-shadow-md);
+            position: relative;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .visual-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid var(--bd-teal-border);
+            padding-bottom: 0.75rem;
+        }
+
+        .visual-circle {
+            width: 8px;
+            height: 8px;
+            border-radius: var(--radius-bd-pill);
+            background-color: #ff3b30;
+        }
+
+        .visual-circle.orange { background-color: #ff9500; }
+        .visual-circle.green { background-color: var(--bd-mint-accent); }
+
+        .visual-code-line {
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-bd-pill);
+            margin-bottom: 0.75rem;
+            width: 100%;
+        }
+
+        .visual-code-line.short { width: 50%; }
+        .visual-code-line.mid { width: 80%; }
+        .visual-code-line.accent { background-color: var(--bd-mint-accent); height: 8px; }
+
+        /* Stats Bar */
+        .stats-bar {
+            background-color: var(--bd-teal-card);
+            padding: 2.5rem 0;
+            border-bottom: 1px solid var(--bd-teal-border);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Mission Section */
+        .mission-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 4.5rem;
+            align-items: center;
+        }
+
+        @media (max-width: 992px) {
+            .mission-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+        }
+
+        .mission-image-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        .mission-graphic {
+            width: 100%;
+            max-width: 420px;
+            background-color: var(--bd-dark-bg);
+            border: 1px solid var(--bd-teal-border);
+            border-radius: var(--radius-bd-card);
+            padding: 2.5rem;
+            text-align: center;
+            box-shadow: var(--bd-shadow-md);
+        }
+
+        .mission-graphic-icon {
+            font-size: 2.75rem;
+            color: var(--bd-mint-accent);
+            margin-bottom: 1.25rem;
+            text-shadow: 0 0 15px rgba(0, 229, 163, 0.2);
+        }
+
+        /* Corporate Backers List */
+        .logos-section {
+            padding: 3.5rem 0;
+            background-color: var(--bd-dark-bg);
+            border-top: 1px solid var(--bd-teal-border);
+            border-bottom: 1px solid var(--bd-teal-border);
+        }
+
+        .logos-wrapper {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            opacity: 0.6;
+        }
+
+        .logo-item {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--bd-text-body);
+            transition: var(--transition-bd-fast);
+            cursor: pointer;
+        }
+
+        .logo-item:hover {
+            opacity: 1;
+            color: var(--bd-mint-accent);
+            transform: scale(1.05);
+        }
+
+        /* Clean CTA Banner */
+        .banner-cta {
+            background-color: var(--bd-teal-card);
+            border-radius: var(--radius-bd-card);
+            padding: 3.5rem;
+            text-align: center;
+            box-shadow: var(--bd-shadow-md);
+            border: 1px solid var(--bd-teal-border);
+        }
+
+        .banner-cta h2 {
+            font-size: clamp(1.6rem, 3vw, 2.25rem);
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+            color: var(--bd-text-title);
+        }
+
+        .banner-cta p {
+            max-width: 580px;
+            margin: 0 auto 1.75rem auto;
+            font-size: 1rem;
+            color: var(--bd-text-body);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Slim Glass Sticky Header -->
+    <header class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo" id="header-logo-link">
+                <div class="logo-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="6" cy="6" r="3" fill="#00120f"/>
+                        <circle cx="18" cy="6" r="3" fill="#00120f"/>
+                        <circle cx="12" cy="18" r="3" fill="#00120f"/>
+                        <line x1="8.5" y1="6" x2="15.5" y2="6" stroke="#00120f" stroke-width="2"/>
+                        <line x1="6" y1="8.5" x2="10.5" y2="15.5" stroke="#00120f" stroke-width="2"/>
+                        <line x1="18" y1="8.5" x2="13.5" y2="15.5" stroke="#00120f" stroke-width="2"/>
+                    </svg>
+                </div>
+                <span class="logo-text">AI4BD</span>
+            </a>
+            
+            <button class="hamburger" aria-label="Toggle Navigation">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+            
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="index.html" class="nav-link active" id="nav-home">Home</a></li>
+                <li class="nav-item"><a href="about.html" class="nav-link" id="nav-about">Who We Are</a></li>
+                <li class="nav-item"><a href="programs.html" class="nav-link" id="nav-programs">Programs</a></li>
+                <li class="nav-item"><a href="partner.html" class="nav-link" id="nav-partner">Partner</a></li>
+                <li class="nav-item"><a href="donate.html" class="nav-link" id="nav-donate">Sponsor</a></li>
+            </ul>
+            
+            <div class="nav-cta">
+                <a href="partner.html" class="btn btn-secondary" id="nav-btn-secondary">Join Us</a>
+                <a href="donate.html" class="btn btn-primary" id="nav-btn-primary">Sponsor Cohort</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Slim Responsive Hero (Matches provided image exactly!) -->
+    <section class="hero">
+        <div class="hero-particles">
+            <canvas id="particles-canvas"></canvas>
+        </div>
+        <div class="container hero-container">
+            <div class="hero-content reveal">
+                <span class="hero-tag"><i class="fa-solid fa-sparkles"></i> AI4ALL Ignite Model Portfolio Accelerator</span>
+                <h1>AI4BD Accelerate<br><span class="glowing-text">Launch your AI Career & Portfolio</span></h1>
+                <p>An intensive professional gateway specifically modeled after <strong>AI4ALL Ignite</strong>. We empower undergraduate and early-career students from diverse backgrounds with direct pathways to build high-impact machine learning portfolios, receive expert mentorship, and establish equitable tech leadership.</p>
+                <div class="hero-actions">
+                    <a href="programs.html#ignite" class="btn btn-primary" style="padding: 0.85rem 1.8rem; font-size: 0.95rem;">Start Interactive Lessons</a>
+                    <a href="partner.html" class="btn btn-outline" style="padding: 0.85rem 1.8rem; font-size: 0.95rem;">Match with Ignite Mentors</a>
+                </div>
+            </div>
+            <div class="hero-illustration reveal">
+                <div class="hero-visual-card" style="max-width: 480px; padding: 0.75rem;">
+                    <div class="visual-header" style="margin-bottom: 0.75rem; padding-bottom: 0.5rem; padding-left: 0.5rem;">
+                        <span class="visual-circle"></span>
+                        <span class="visual-circle orange"></span>
+                        <span class="visual-circle green"></span>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=800&q=80" alt="Bangladeshi Students collaborating on AI" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--bd-teal-border);">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bangladeshi AI metrics stats area -->
+    <section class="stats-bar">
+        <div class="container">
+            <div class="grid grid-4 text-center">
+                <div class="stat-card">
+                    <div class="stat-number" data-target="5000" data-suffix="+">0</div>
+                    <div class="stat-label">Students Trained</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="45" data-suffix="+">0</div>
+                    <div class="stat-label">Bangla University Portals</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="30" data-suffix="+">0</div>
+                    <div class="stat-label">VC & Invest Backers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="96" data-suffix="%">0</div>
+                    <div class="stat-label">NLP Accuracy Benchmarks</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission Panel -->
+    <section class="section section-teal" id="mission-overview">
+        <div class="container mission-grid">
+            <div class="reveal reveal-left">
+                <div class="section-header" style="margin-left: 0;">
+                    <span class="tag">Our Purpose</span>
+                    <h2>Dismantling barriers in Bangladeshi Tech pipelines.</h2>
+                </div>
+                <p style="margin-bottom: 1.25rem;">Artificial Intelligence is shifting how the world learns, creates, and communicates. For Bangladesh to rise as a global technology leader, our brilliant engineering talent must have direct pathways to state-of-the-art machine learning training and global mentoring.</p>
+                <p style="margin-bottom: 1.75rem;"><strong>AI4BD</strong> is a leading nonprofit platform designed to establish a world-class AI ecosystem in Bangladesh. We develop localized curriculum modules, secure GPU cloud server instances, and connect top students directly with international tech recruiters and venture capital investors.</p>
+                <a href="about.html" class="btn btn-primary">Discover Our Mission</a>
+            </div>
+            <div class="mission-image-container reveal reveal-right">
+                <div class="mission-graphic">
+                    <div class="mission-graphic-icon">
+                        <i class="fa-solid fa-people-group"></i>
+                    </div>
+                    <h3 style="margin-bottom: 0.5rem; color: var(--bd-text-title);">Sponsor Talents</h3>
+                    <p style="font-size: 0.9rem; line-height: 1.5; margin: 0; color: var(--bd-text-body);">We connect international venture capitals and angel investors directly with elite software engineering graduates in Bangladesh.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Initiatives Program Grid -->
+    <section class="section" id="home-programs">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="tag">Our Initiatives</span>
+                <h2>Empowerment through elite technical curricula</h2>
+                <p>We approach tech diversity through targeted programs designed to support learners at distinct inflection points in their academic paths.</p>
+            </div>
+            
+            <div class="grid grid-3">
+                <div class="card reveal">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <h3>Ignite Accelerate</h3>
+                    <p>A no-cost virtual accelerator for Bangladeshi undergraduates offering comprehensive NLP/Vision training, portfolio capstones, and direct Silicon Valley expert mentoring.</p>
+                    <a href="programs.html#ignite" class="card-link">Explore Ignite <i class="fa-solid fa-chevron-right"></i></a>
+                </div>
+                
+                <div class="card reveal" style="transition-delay: 0.05s;">
+                    <div class="card-icon" style="background-color: rgba(52, 199, 89, 0.08); color: var(--bd-neon-green);">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <h3>Open Learning</h3>
+                    <p>Free secondary-school curriculum packages introducing high school students across Bangladesh to Python, neural foundations, and algorithm bias.</p>
+                    <a href="programs.html#open-learning" class="card-link" style="color: var(--bd-neon-green);">Explore Open Learning <i class="fa-solid fa-chevron-right"></i></a>
+                </div>
+                
+                <div class="card reveal" style="transition-delay: 0.1s;">
+                    <div class="card-icon" style="background-color: rgba(255, 149, 0, 0.08); color: var(--bd-text-body);">
+                        <i class="fa-solid fa-network-wired"></i>
+                    </div>
+                    <h3>Changemakers</h3>
+                    <p>Our lifelong national alumni network connecting program graduates with continuous GPU cloud credits, recruitment fairs, and local incubator resources.</p>
+                    <a href="programs.html#changemakers" class="card-link" style="color: var(--bd-text-title);">Explore Changemakers <i class="fa-solid fa-chevron-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- settings-style Sandbox Panel -->
+    <section class="section section-teal" id="ai-ethics-sandbox">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="tag">AI Ethics Sandbox</span>
+                <h2>Why data representation matters</h2>
+                <p>Interact with our visual simulator to see how data collection demographics affect biases and the reliability of machine learning algorithms.</p>
+            </div>
+            
+            <div class="sandbox-card reveal">
+                <div class="sandbox-header">
+                    <h4 style="margin: 0; font-size: 1rem; font-weight: 700; color: var(--bd-text-title);">Bangla AI Translation Settings Simulator</h4>
+                    <p style="color: var(--bd-text-muted); margin: 0; font-size: 0.8rem;">Tap segment rows to calibrate automated neural training pipelines</p>
+                </div>
+                <div class="sandbox-body">
+                    <div class="sandbox-controls">
+                        <div class="sandbox-control-group">
+                            <label>
+                                <span>Demographic Dialect Diversity in Datasets</span>
+                            </label>
+                            <div class="segmented-control" id="diverse-segments">
+                                <button class="segmented-item" data-val="20">Sylhet/Chittagong (20%)</button>
+                                <button class="segmented-item active" data-val="50">Standard Dhaka (50%)</button>
+                                <button class="segmented-item" data-val="80">Regional Mix (80%)</button>
+                                <button class="segmented-item" data-val="100">All 64-Districts (100%)</button>
+                            </div>
+                        </div>
+                        
+                        <div class="sandbox-control-group">
+                            <label>
+                                <span>Data Refining & Corpus Cleansing Quality</span>
+                            </label>
+                            <div class="segmented-control" id="quality-segments">
+                                <button class="segmented-item" data-val="30">Unfiltered Web (30%)</button>
+                                <button class="segmented-item active" data-val="60">Standard Cleaning (60%)</button>
+                                <button class="segmented-item" data-val="90">Manual Labels (90%)</button>
+                                <button class="segmented-item" data-val="100">Strict Peer Review (100%)</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="sandbox-visualizer">
+                        <div class="sandbox-visual-panel">
+                            <h4>Algorithmic Bias Rate</h4>
+                            <div class="sandbox-gauge-container">
+                                <svg class="sandbox-gauge-svg" width="120" height="120" viewBox="0 0 50 50">
+                                    <circle class="sandbox-gauge-bg" cx="25" cy="25" r="20" />
+                                    <circle class="sandbox-gauge-fill" id="bias-gauge-fill" cx="25" cy="25" r="20" stroke-dasharray="62.8 125.6" />
+                                </svg>
+                                <div class="sandbox-gauge-val" id="bias-gauge-val">50%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="sandbox-visual-panel">
+                            <h4>AI System Accuracy</h4>
+                            <div class="sandbox-gauge-container">
+                                <svg class="sandbox-gauge-svg" width="120" height="120" viewBox="0 0 50 50">
+                                    <circle class="sandbox-gauge-bg" cx="25" cy="25" r="20" />
+                                    <circle class="sandbox-gauge-fill" id="accuracy-gauge-fill" cx="25" cy="25" r="20" stroke-dasharray="62.8 125.6" style="stroke: var(--bd-mint-accent);" />
+                                </svg>
+                                <div class="sandbox-gauge-val" id="accuracy-gauge-val">50%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="sandbox-desc-panel">
+                        <h4 id="sandbox-status-text">⚙️ SIMULATOR READY</h4>
+                        <p id="sandbox-desc">Adjust the segmented inputs above to begin automated model analysis.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Slider Section -->
+    <section class="section" id="testimonials">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="tag">Impact</span>
+                <h2>Voices of our community</h2>
+            </div>
+            
+            <div class="testimonials-slider reveal">
+                <div class="testimonials-track">
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <p class="testimonial-text">"AI4BD Accelerate changed the entire trajectory of my university life. As a first-generation engineer from Rajshahi, modern AI fields felt locked away. Through this program, I received 1-on-1 mentoring from a tech director in California and secured a global NLP internship."</p>
+                            <div class="testimonial-author">
+                                <div class="author-image" style="background-color: var(--bd-mint-accent); width: 44px; height: 44px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: var(--bd-dark-bg); font-weight: bold; font-size: 0.95rem;">TA</div>
+                                <div class="author-info">
+                                    <h4>Tariq Ahmed</h4>
+                                    <p>Ignite '25 Alumnus & Software Student, BUET</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <p class="testimonial-text">"Our venture fund is dedicated to supporting promising South Asian talent. Partnering with AI4BD has given us direct visibility into the best technical minds in Bangladesh. We sponsored a whole cohort and hired two graduates for our NLP core systems."</p>
+                            <div class="testimonial-author">
+                                <div class="author-image" style="background-color: var(--bd-neon-green); width: 44px; height: 44px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.95rem;">RK</div>
+                                <div class="author-info">
+                                    <h4>Rahman Khan</h4>
+                                    <p>Managing Director, Bengal Capital VC</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <p class="testimonial-text">"Introducing high school students to machine learning in Chittagong was a fantastic experience using AI4BD materials. The Open Learning slides are localized, easy to understand, and raise critical questions on dataset biases."</p>
+                            <div class="testimonial-author">
+                                <div class="author-image" style="background-color: var(--bd-teal-border); width: 44px; height: 44px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.95rem;">FH</div>
+                                <div class="author-info">
+                                    <h4>Farhana Hasan</h4>
+                                    <p>AP Computer Science Teacher, secondary college</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="slider-controls">
+                    <button class="slider-btn prev" aria-label="Previous Slide"><i class="fa-solid fa-arrow-left"></i></button>
+                    <div class="slider-dots"></div>
+                    <button class="slider-btn next" aria-label="Next Slide"><i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Grayscale Supporters Logos -->
+    <section class="logos-section">
+        <div class="container">
+            <h4 class="text-center" style="color: var(--bd-text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2rem;">Supported by industry leaders</h4>
+            <div class="logos-wrapper">
+                <span class="logo-item"><i class="fab fa-google"></i> Google</span>
+                <span class="logo-item"><i class="fab fa-microsoft"></i> Microsoft</span>
+                <span class="logo-item"><i class="fab fa-salesforce"></i> Salesforce</span>
+                <span class="logo-item"><i class="fab fa-accenture"></i> Accenture</span>
+                <span class="logo-item"><i class="fab fa-meta"></i> Meta</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Clean Outline Action Banner -->
+    <section class="section">
+        <div class="container">
+            <div class="banner-cta reveal">
+                <h2>Join us in building the future of AI in Bangladesh.</h2>
+                <p>Whether you are an aspiring college student, a high school educator, or an investor looking to support elite tech talent, your partnership creates impact. Let's write an equitable future together.</p>
+                <div class="hero-actions">
+                    <a href="partner.html" class="btn btn-primary">Become a Partner</a>
+                    <a href="programs.html" class="btn btn-secondary">Explore Our Programs</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Clean iOS Footer -->
+    <footer class="footer">
+        <div class="container footer-top">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo" id="footer-logo-link">
+                        <div class="logo-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="6" cy="6" r="3" fill="#00120f"/>
+                                <circle cx="18" cy="6" r="3" fill="#00120f"/>
+                                <circle cx="12" cy="18" r="3" fill="#00120f"/>
+                                <line x1="8.5" y1="6" x2="15.5" y2="6" stroke="#00120f" stroke-width="2"/>
+                                <line x1="6" y1="8.5" x2="10.5" y2="15.5" stroke="#00120f" stroke-width="2"/>
+                                <line x1="18" y1="8.5" x2="13.5" y2="15.5" stroke="#00120f" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <span class="logo-text">AI4BD</span>
+                    </a>
+                    <p>AI4BD opens doors to artificial intelligence for Bangladeshi engineering talent through education, mentorship, and career acceleration.</p>
+                    <div class="social-links">
+                        <a href="https://linkedin.com" target="_blank" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="https://twitter.com" target="_blank" class="social-icon" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="https://instagram.com" target="_blank" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="https://youtube.com" target="_blank" class="social-icon" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-nav">
+                    <h4>What We Do</h4>
+                    <ul class="footer-links">
+                        <li><a href="programs.html#ignite" class="footer-link">Ignite Accelerate</a></li>
+                        <li><a href="programs.html#open-learning" class="footer-link">Open Learning</a></li>
+                        <li><a href="programs.html#changemakers" class="footer-link">Changemakers Community</a></li>
+                        <li><a href="about.html#story" class="footer-link">Our Impact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-nav">
+                    <h4>Who We Are</h4>
+                    <ul class="footer-links">
+                        <li><a href="about.html" class="footer-link">Our Story</a></li>
+                        <li><a href="about.html#team" class="footer-link">Staff & Board</a></li>
+                        <li><a href="partner.html" class="footer-link">Become a Partner</a></li>
+                        <li><a href="donate.html" class="footer-link">Sponsor Talent</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-newsletter">
+                    <h4>Stay Informed</h4>
+                    <p>Join our newsletter to receive the latest updates, event details, and program application announcements.</p>
+                    <form class="newsletter-form" id="newsletter-footer-form">
+                        <input type="email" class="form-input" placeholder="Your Email Address" required aria-label="Email for Newsletter">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container footer-bottom">
+            <p>&copy; 2026 AI4BD. All rights reserved. Registered 501(c)(3) nonprofit organization.</p>
+            <div class="footer-bottom-links">
+                <a href="#" class="footer-link">Privacy Policy</a>
+                <a href="#" class="footer-link">Terms of Service</a>
+                <a href="#" class="footer-link">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Core Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/particles.js"></script>
+</body>
+</html>

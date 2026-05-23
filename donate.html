@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Support AI4BD. Your sponsorships fund student GPU server slots, curriculum development, and professional mentorship portals for Bangladeshi tech talent.">
+    <title>Sponsorship Portal - AI4BD</title>
+    
+    <!-- External Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    
+    <!-- Page Specific Styles -->
+    <style>
+        .page-hero {
+            background-color: var(--bd-teal-card);
+            color: var(--bd-text-title);
+            padding: 6.5rem 0 3.5rem 0;
+            text-align: center;
+            border-bottom: 1px solid var(--bd-teal-border);
+        }
+
+        .page-hero h1 {
+            color: var(--bd-text-title);
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.03em;
+        }
+
+        .page-hero p {
+            color: var(--bd-text-body);
+            max-width: 550px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+
+        .donate-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4.5rem;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 992px) {
+            .donate-layout {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+        }
+
+        /* Donation Card Panel */
+        .donate-card {
+            background-color: var(--bd-teal-card);
+            border-radius: var(--radius-bd-card);
+            padding: 3rem;
+            box-shadow: var(--bd-shadow-md);
+            border: 1px solid var(--bd-teal-border);
+        }
+
+        @media (max-width: 576px) {
+            .donate-card {
+                padding: 1.75rem;
+            }
+        }
+
+        .donate-amounts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        @media (max-width: 420px) {
+            .donate-amounts-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .donation-amount-btn {
+            background-color: var(--bd-dark-bg);
+            border: 1px solid var(--bd-teal-border);
+            border-radius: var(--radius-bd-control);
+            padding: 0.85rem;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--bd-text-title);
+            cursor: pointer;
+            transition: var(--transition-bd-fast);
+            text-align: center;
+        }
+
+        .donation-amount-btn:hover {
+            border-color: var(--bd-mint-accent);
+            color: var(--bd-mint-accent);
+        }
+
+        .donation-amount-btn.active {
+            background-color: var(--bd-mint-accent);
+            border-color: var(--bd-mint-accent);
+            color: var(--bd-dark-bg);
+            box-shadow: 0 4px 10px rgba(0, 229, 163, 0.25);
+        }
+
+        .custom-amount-wrapper {
+            position: relative;
+            margin-bottom: 1.75rem;
+        }
+
+        .custom-amount-symbol {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--bd-text-body);
+        }
+
+        .custom-amount-input {
+            padding-left: 2.25rem !important;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        /* Payment Providers List */
+        .payment-methods {
+            display: flex;
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: var(--bd-text-body);
+            border-bottom: 1px solid var(--bd-teal-border);
+            padding-bottom: 1.25rem;
+        }
+
+        .payment-method-icon {
+            cursor: pointer;
+            transition: var(--transition-bd-fast);
+        }
+
+        .payment-method-icon:hover {
+            color: var(--bd-mint-accent);
+            transform: scale(1.1);
+        }
+
+        /* Impact List */
+        .impact-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .impact-item {
+            background-color: var(--bd-teal-card);
+            border-radius: var(--radius-bd-card);
+            padding: 1.75rem;
+            box-shadow: var(--bd-shadow-sm);
+            border: 1px solid var(--bd-teal-border);
+            display: flex;
+            gap: 1.25rem;
+            align-items: flex-start;
+        }
+
+        .impact-cost {
+            font-weight: 800;
+            font-size: 1.45rem;
+            color: var(--bd-mint-accent);
+            background-color: var(--bd-dark-bg);
+            min-width: 75px;
+            height: 50px;
+            border-radius: var(--radius-bd-control);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--bd-teal-border);
+        }
+
+        .impact-desc h3 {
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+            font-weight: 700;
+            color: var(--bd-text-title);
+        }
+
+        .impact-desc p {
+            font-size: 0.85rem;
+            margin: 0;
+            line-height: 1.45;
+            color: var(--bd-text-body);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Slim Glass Sticky Header -->
+    <header class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo" id="header-logo-link">
+                <div class="logo-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="6" cy="6" r="3" fill="#00120f"/>
+                        <circle cx="18" cy="6" r="3" fill="#00120f"/>
+                        <circle cx="12" cy="18" r="3" fill="#00120f"/>
+                        <line x1="8.5" y1="6" x2="15.5" y2="6" stroke="#00120f" stroke-width="2"/>
+                        <line x1="6" y1="8.5" x2="10.5" y2="15.5" stroke="#00120f" stroke-width="2"/>
+                        <line x1="18" y1="8.5" x2="13.5" y2="15.5" stroke="#00120f" stroke-width="2"/>
+                    </svg>
+                </div>
+                <span class="logo-text">AI4BD</span>
+            </a>
+            
+            <button class="hamburger" aria-label="Toggle Navigation">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+            
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="index.html" class="nav-link" id="nav-home">Home</a></li>
+                <li class="nav-item"><a href="about.html" class="nav-link" id="nav-about">Who We Are</a></li>
+                <li class="nav-item"><a href="programs.html" class="nav-link" id="nav-programs">Programs</a></li>
+                <li class="nav-item"><a href="partner.html" class="nav-link" id="nav-partner">Partner</a></li>
+                <li class="nav-item"><a href="donate.html" class="nav-link active" id="nav-donate">Sponsor</a></li>
+            </ul>
+            
+            <div class="nav-cta">
+                <a href="partner.html" class="btn btn-secondary" id="nav-btn-secondary">Join Us</a>
+                <a href="donate.html" class="btn btn-primary" id="nav-btn-primary">Sponsor Cohort</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+        <div class="container reveal">
+            <h1>Sponsorship & Investment Portal</h1>
+            <p>Every dollar you invest funds GPU server hardware allocations, AP secondary school syllabuses, and talent cohorts.</p>
+        </div>
+    </section>
+
+    <!-- Donation Section -->
+    <section class="section" id="donate-panel">
+        <div class="container donate-layout">
+            <!-- Left Column: Impact descriptions -->
+            <div class="reveal reveal-left">
+                <div class="section-header" style="margin-left: 0; margin-bottom: 2rem;">
+                    <span class="tag">Your Impact</span>
+                    <h2>How your sponsorship creates equity</h2>
+                </div>
+                <p style="margin-bottom: 2rem;">As a registered 501(c)(3) nonprofit, we rely entirely on the generosity of individuals, VC firms, and sponsors to run our initiatives. Because we operate virtually, 100% of student donations go directly toward program materials, cloud GPU credits, and professional portfolio reviews.</p>
+                
+                <ul class="impact-list">
+                    <li class="impact-item">
+                        <div class="impact-cost">$25</div>
+                        <div class="impact-desc">
+                            <h3>Server Instances & GPU API credits</h3>
+                            <p>Sponsors server hosting and cloud computing tokens for one student's neural network portfolio capstone project.</p>
+                        </div>
+                    </li>
+                    <li class="impact-item">
+                        <div class="impact-cost">$100</div>
+                        <div class="impact-desc">
+                            <h3>High School Class Packages</h3>
+                            <p>Funds the design and print package of Open Learning classroom syllabus guides for two high school computer teachers in Bangladesh.</p>
+                        </div>
+                    </li>
+                    <li class="impact-item">
+                        <div class="impact-cost">$500</div>
+                        <div class="impact-desc">
+                            <h3>Full Student Cohort Slot</h3>
+                            <p>Completely covers one BUET/DU student's slot in the Ignite Accelerator, including mentor allocations and job placement tools.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Right Column: Donation dashboard card -->
+            <div class="donate-card reveal reveal-right">
+                <h3 style="margin-bottom: 1.25rem; text-align: center; font-size: 1.15rem; font-weight: 700; color: var(--bd-text-title);">Sponsorship Dashboard</h3>
+                
+                <div class="payment-methods">
+                    <i class="fab fa-cc-visa payment-method-icon" aria-label="Visa Card"></i>
+                    <i class="fab fa-cc-mastercard payment-method-icon" aria-label="Mastercard Card"></i>
+                    <i class="fab fa-cc-paypal payment-method-icon" aria-label="PayPal"></i>
+                    <i class="fab fa-apple-pay payment-method-icon" aria-label="Apple Pay"></i>
+                    <i class="fab fa-google-pay payment-method-icon" aria-label="Google Pay"></i>
+                </div>
+                
+                <form id="donate-form">
+                    <div class="donate-amounts-grid">
+                        <button type="button" class="donation-amount-btn" data-val="$25">$25</button>
+                        <button type="button" class="donation-amount-btn active" data-val="$50">$50</button>
+                        <button type="button" class="donation-amount-btn" data-val="$100">$100</button>
+                        <button type="button" class="donation-amount-btn" data-val="$250">$250</button>
+                        <button type="button" class="donation-amount-btn" data-val="$500">$500</button>
+                        <button type="button" class="donation-amount-btn" data-val="$1000">$1000</button>
+                    </div>
+                    
+                    <div class="custom-amount-wrapper">
+                        <span class="custom-amount-symbol">$</span>
+                        <input type="number" id="custom-donation-amount" class="form-input custom-amount-input" placeholder="Custom Amount" min="5">
+                    </div>
+                    
+                    <div class="ios-form-group">
+                        <div class="ios-form-row">
+                            <label class="ios-form-label" for="donor-name">Name</label>
+                            <input type="text" id="donor-name" class="ios-form-input" placeholder="Sarah Jenkins" required>
+                        </div>
+                        
+                        <div class="ios-form-row">
+                            <label class="ios-form-label" for="donor-email">Email</label>
+                            <input type="email" id="donor-email" class="ios-form-input" placeholder="sarah@example.com" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fa-solid fa-heart"></i> Submit Secure Donation</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Clean iOS Footer -->
+    <footer class="footer">
+        <div class="container footer-top">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo" id="footer-logo-link">
+                        <div class="logo-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="6" cy="6" r="3" fill="#00120f"/>
+                                <circle cx="18" cy="6" r="3" fill="#00120f"/>
+                                <circle cx="12" cy="18" r="3" fill="#00120f"/>
+                                <line x1="8.5" y1="6" x2="15.5" y2="6" stroke="#00120f" stroke-width="2"/>
+                                <line x1="6" y1="8.5" x2="10.5" y2="15.5" stroke="#00120f" stroke-width="2"/>
+                                <line x1="18" y1="8.5" x2="13.5" y2="15.5" stroke="#00120f" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <span class="logo-text">AI4BD</span>
+                    </a>
+                    <p>AI4BD opens doors to artificial intelligence for Bangladeshi engineering talent through education, mentorship, and career acceleration.</p>
+                    <div class="social-links">
+                        <a href="https://linkedin.com" target="_blank" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="https://twitter.com" target="_blank" class="social-icon" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="https://instagram.com" target="_blank" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="https://youtube.com" target="_blank" class="social-icon" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-nav">
+                    <h4>What We Do</h4>
+                    <ul class="footer-links">
+                        <li><a href="programs.html#ignite" class="footer-link">Ignite Accelerate</a></li>
+                        <li><a href="programs.html#open-learning" class="footer-link">Open Learning</a></li>
+                        <li><a href="programs.html#changemakers" class="footer-link">Changemakers Community</a></li>
+                        <li><a href="about.html#story" class="footer-link">Our Impact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-nav">
+                    <h4>Who We Are</h4>
+                    <ul class="footer-links">
+                        <li><a href="about.html" class="footer-link">Our Story</a></li>
+                        <li><a href="about.html#team" class="footer-link">Staff & Board</a></li>
+                        <li><a href="partner.html" class="footer-link">Become a Partner</a></li>
+                        <li><a href="donate.html" class="footer-link">Sponsor Talent</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-newsletter">
+                    <h4>Stay Informed</h4>
+                    <p>Join our newsletter to receive the latest updates, event details, and program application announcements.</p>
+                    <form class="newsletter-form" id="newsletter-footer-form">
+                        <input type="email" class="form-input" placeholder="Your Email Address" required aria-label="Email for Newsletter">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container footer-bottom">
+            <p>&copy; 2026 AI4BD. All rights reserved. Registered 501(c)(3) nonprofit organization.</p>
+            <div class="footer-bottom-links">
+                <a href="#" class="footer-link">Privacy Policy</a>
+                <a href="#" class="footer-link">Terms of Service</a>
+                <a href="#" class="footer-link">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Core Scripts -->
+    <script src="js/main.js"></script>
+</body>
+</html>
