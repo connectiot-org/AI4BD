@@ -40,6 +40,7 @@ html {
     scroll-behavior: smooth;
     font-size: 16px;
     background-color: var(--bd-dark-bg);
+    overflow-x: hidden;
 }
 
 body {
@@ -49,6 +50,14 @@ body {
     line-height: 1.6;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+    min-width: 0;
+}
+
+/* Ensure all images are responsive */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
 }
 
 /* Typography Rules */
@@ -89,7 +98,13 @@ a {
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 1.5rem;
+    padding: 0 1rem;
+}
+
+@media (min-width: 576px) {
+    .container {
+        padding: 0 1.5rem;
+    }
 }
 
 .section {
@@ -145,7 +160,14 @@ a {
 /* Headers */
 .section-header {
     max-width: 650px;
-    margin: 0 auto 3.5rem auto;
+    margin: 0 auto 2.5rem auto;
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .section-header {
+        margin: 0 auto 3.5rem auto;
+    }
 }
 
 .section-header .tag {

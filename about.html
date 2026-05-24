@@ -18,9 +18,15 @@
         .page-hero {
             background-color: var(--bd-teal-card);
             color: var(--bd-text-title);
-            padding: 6.5rem 0 3.5rem 0;
+            padding: 5rem 0 2.5rem 0;
             text-align: center;
             border-bottom: 1px solid var(--bd-teal-border);
+        }
+
+        @media (min-width: 768px) {
+            .page-hero {
+                padding: 6.5rem 0 3.5rem 0;
+            }
         }
 
         .page-hero h1 {
@@ -33,7 +39,7 @@
             color: var(--bd-text-body);
             max-width: 550px;
             margin: 0 auto;
-            font-size: 1.1rem;
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
         }
 
         /* Values Grid */
@@ -161,6 +167,10 @@
                 <li class="nav-item"><a href="programs.html" class="nav-link" id="nav-programs">Programs</a></li>
                 <li class="nav-item"><a href="partner.html" class="nav-link" id="nav-partner">Partner</a></li>
                 <li class="nav-item"><a href="donate.html" class="nav-link" id="nav-donate">Sponsor</a></li>
+                <div class="nav-cta-mobile" style="display:none;">
+                    <a href="partner.html" class="btn btn-secondary">Join Us</a>
+                    <a href="donate.html" class="btn btn-primary">Sponsor Cohort</a>
+                </div>
             </ul>
             
             <div class="nav-cta">
@@ -174,7 +184,7 @@
     <section class="page-hero">
         <div class="container reveal">
             <h1>Who We Are</h1>
-            <p>We are a community of computer scientists, educators, and global venture investors working to build Bangladesh's artificial intelligence future.</p>
+            <p>We are a community of computer scientists, educators, and changemakers working to build Bangladesh's artificial intelligence future.</p>
         </div>
     </section>
 
@@ -187,8 +197,8 @@
                         <span class="tag">Our Story</span>
                         <h2>Bridging the gap between code and community.</h2>
                     </div>
-                    <p style="margin-bottom: 1.25rem;">Launched in 2021 as a regional coding group in Dhaka, and fully structured as a premium tech gateway in 2026, **AI4BD** was founded by AI engineers and international Bangladeshi professionals. We observed a staggering disparity: while global AI systems were expanding exponentially, the brilliant software engineers graduating from BUET, DU, and other secondary colleges lacked direct access to top-tier machine learning portfolios, GPU cloud resources, and global industry recruitment channels.</p>
-                    <p>We set out to challenge the status quo. By designing targeted, localized NLP and vision accelerators, connecting students with leading international mentors, and establishing direct talent pipelines for venture capitalists and global employers, we elevate Bangladesh's tech builders to world-class standards.</p>
+                    <p style="margin-bottom: 1.25rem;">Founded to empower the next generation of innovators, AI4BD is a community-driven AI initiative dedicated to making Artificial Intelligence education accessible for students across Bangladesh.</p>
+                    <p>Inspired by the growing global impact of AI, we recognized that many talented students lacked access to mentorship, practical learning opportunities, industry networks, and real-world AI experience.</p>
                 </div>
                 <div class="reveal reveal-right">
                     <div style="background-color: var(--bd-dark-bg); padding: 2.25rem; border-radius: var(--radius-bd-card); border: 1px solid var(--bd-teal-border);">
@@ -244,115 +254,8 @@
         </div>
     </section>
 
-    <!-- Sleek Timeline Section -->
-    <section class="section" id="timeline-section">
-        <div class="container">
-            <div class="section-header text-center">
-                <span class="tag">Our Journey</span>
-                <h2>Timeline of local impact</h2>
-            </div>
-            
-            <div class="timeline">
-                <div class="timeline-item reveal">
-                    <div class="timeline-badge"></div>
-                    <div class="timeline-content">
-                        <div class="timeline-year">2021</div>
-                        <h3>AI4BD Founded</h3>
-                        <p>Established as a voluntary tech circle in Dhaka by local programmers to discuss neural networks and NLP.</p>
-                    </div>
-                </div>
-                
-                <div class="timeline-item reveal">
-                    <div class="timeline-badge" style="background-color: var(--bd-neon-green);"></div>
-                    <div class="timeline-content">
-                        <div class="timeline-year">2023</div>
-                        <h3>Syllabus Design Packages</h3>
-                        <p>Released our first structured neural network and applied engineering syllabus modules in select university classrooms in Dhaka and Chittagong.</p>
-                    </div>
-                </div>
-                
-                <div class="timeline-item reveal">
-                    <div class="timeline-badge" style="background-color: var(--bd-text-muted);"></div>
-                    <div class="timeline-content">
-                        <div class="timeline-year">2024</div>
-                        <h3>GPU Cloud Launch</h3>
-                        <p>Secured server credits from international backers, providing free GPU allocations to 500+ undergraduate developers.</p>
-                    </div>
-                </div>
-                
-                <div class="timeline-item reveal">
-                    <div class="timeline-badge"></div>
-                    <div class="timeline-content">
-                        <div class="timeline-year">2025</div>
-                        <h3>BUET & DU Portals</h3>
-                        <p>Established partnerships with leading engineering universities in Bangladesh, unlocking recruitment slots for top students.</p>
-                    </div>
-                </div>
-                
-                <div class="timeline-item reveal">
-                    <div class="timeline-badge" style="background-color: var(--bd-neon-green);"></div>
-                    <div class="timeline-content">
-                        <div class="timeline-year">2026</div>
-                        <h3>VC Sponsoring & Rebrand</h3>
-                        <p>Fully rebranded as AI4BD Accelerate, securing sponsorships from international VCs and global tech recruiters.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Leadership Section -->
-    <section class="section section-white" id="team">
-        <div class="container">
-            <div class="section-header text-center">
-                <span class="tag">Leadership</span>
-                <h2>Meet the team driving equity</h2>
-                <p>Our dedicated staff and board members combine experience across tech corporations, educational institutions, and public policy advocacy.</p>
-            </div>
-            
-            <div class="team-grid">
-                <div class="team-card reveal">
-                    <div class="team-avatar">LT</div>
-                    <h3>Leah Thomas</h3>
-                    <div class="team-role">Executive Director</div>
-                    <p class="team-desc">Former tech diversity advisor and educator with 12+ years leading equity-focused nonprofits.</p>
-                    <div class="team-socials">
-                        <a href="https://linkedin.com" target="_blank" class="team-social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
-                </div>
-                
-                <div class="team-card reveal" style="transition-delay: 0.05s;">
-                    <div class="team-avatar" style="background-color: var(--bd-neon-green); box-shadow: 0 4px 10px rgba(52, 199, 89, 0.15);">AK</div>
-                    <h3>Aris Kouroudis</h3>
-                    <div class="team-role">Head of Programs</div>
-                    <p class="team-desc">Computer science educator dedicated to developing scalable, accessible tech curricula for all.</p>
-                    <div class="team-socials">
-                        <a href="https://linkedin.com" target="_blank" class="team-social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
-                </div>
-                
-                <div class="team-card reveal" style="transition-delay: 0.1s;">
-                    <div class="team-avatar" style="background-color: var(--bd-text-muted); box-shadow: 0 4px 10px rgba(98, 130, 125, 0.15);">DR</div>
-                    <h3>Dr. Dania Rodriguez</h3>
-                    <div class="team-role">Director of Research</div>
-                    <p class="team-desc">Ph.D. in AI Ethics. Dedicated to analyzing and reducing systemic bias in automated systems.</p>
-                    <div class="team-socials">
-                        <a href="https://linkedin.com" target="_blank" class="team-social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
-                </div>
-                
-                <div class="team-card reveal" style="transition-delay: 0.15s;">
-                    <div class="team-avatar" style="background-color: #5856d6; box-shadow: 0 4px 10px rgba(88, 86, 214, 0.15);">SK</div>
-                    <h3>Siddharth Kumar</h3>
-                    <div class="team-role">Alumni Relations</div>
-                    <p class="team-desc">Connecting program graduates with corporate recruiters, tech incubators, and mentorship.</p>
-                    <div class="team-socials">
-                        <a href="https://linkedin.com" target="_blank" class="team-social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+
 
     <!-- Clean iOS Footer -->
     <footer class="footer">
@@ -385,7 +288,6 @@
                     <h4>Who We Are</h4>
                     <ul class="footer-links">
                         <li><a href="about.html" class="footer-link">Our Story</a></li>
-                        <li><a href="about.html#team" class="footer-link">Staff & Board</a></li>
                         <li><a href="partner.html" class="footer-link">Become a Partner</a></li>
                         <li><a href="donate.html" class="footer-link">Sponsor Talent</a></li>
                     </ul>

@@ -19,19 +19,30 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2. Responsive Burger Menu
     const hamburger = document.querySelector('.hamburger');
     const navMenu = document.querySelector('.nav-menu');
+    const navCtaMobile = document.querySelector('.nav-cta-mobile');
     if (hamburger && navMenu) {
         hamburger.addEventListener('click', () => {
             hamburger.classList.toggle('active');
             navMenu.classList.toggle('active');
         });
 
-        // Close menu when a link is clicked
+        // Close menu when a nav link is clicked
         document.querySelectorAll('.nav-link').forEach(link => {
             link.addEventListener('click', () => {
                 hamburger.classList.remove('active');
                 navMenu.classList.remove('active');
             });
         });
+        
+        // Close menu when mobile CTA buttons are clicked
+        if (navCtaMobile) {
+            navCtaMobile.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    hamburger.classList.remove('active');
+                    navMenu.classList.remove('active');
+                });
+            });
+        }
     }
 
     // 3. Stats Counter Animation (Intersection Observer)
@@ -130,6 +141,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const biasVal = document.getElementById('bias-gauge-val');
         const accuracyGauge = document.getElementById('accuracy-gauge-fill');
         const accuracyVal = document.getElementById('accuracy-gauge-val');
+        const studentsGauge = document.getElementById('students-gauge-fill');
+        const studentsVal = document.getElementById('students-gauge-val');
         
         const sandboxStatus = document.getElementById('sandbox-status-text');
         const sandboxDescription = document.getElementById('sandbox-desc');
@@ -141,6 +154,10 @@ document.addEventListener('DOMContentLoaded', () => {
             // Calculate Bias & Accuracy localized for Bangla NLP translation
             const bias = Math.max(100 - diverseVal, 5);
             const accuracy = Math.round((qualityVal * 0.6) + (diverseVal * 0.4));
+            
+            // Total university students in Bangladesh: 4.40 million
+            const representedPct = diverseVal / 100;
+            const representedNum = (representedPct * 4.4).toFixed(2);
             
             const strokeDash = 125.6; // Circumference of r=20 circle (2 * PI * 20 = 125.6)
             
@@ -171,6 +188,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     accuracyGauge.style.stroke = '#ff9500';
                 } else {
                     accuracyGauge.style.stroke = '#ff3b30';
+                }
+            }
+
+            if (studentsGauge) {
+                const studentsPct = representedPct * strokeDash;
+                studentsGauge.style.strokeDasharray = `${studentsPct} ${strokeDash}`;
+                if (studentsVal) {
+                    studentsVal.textContent = representedNum + 'M';
                 }
             }
             

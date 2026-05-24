@@ -23,8 +23,14 @@
             position: relative;
             background: linear-gradient(135deg, var(--bd-dark-bg) 0%, #001f1a 100%);
             border-bottom: 1px solid var(--bd-teal-border);
-            padding-top: 6.5rem;
+            padding-top: 5rem;
             overflow: hidden;
+        }
+
+        @media (min-width: 768px) {
+            .hero {
+                padding-top: 6.5rem;
+            }
         }
 
         .hero-particles {
@@ -42,16 +48,15 @@
             position: relative;
             z-index: 2;
             display: grid;
-            grid-template-columns: 1.2fr 0.8fr;
-            gap: 4rem;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
             align-items: center;
         }
 
-        @media (max-width: 992px) {
+        @media (min-width: 992px) {
             .hero-container {
-                grid-template-columns: 1fr;
-                text-align: center;
-                gap: 2.5rem;
+                grid-template-columns: 1.2fr 0.8fr;
+                gap: 4rem;
             }
         }
 
@@ -63,25 +68,33 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.5rem 1rem;
+            padding: 0.4rem 0.85rem;
             background-color: rgba(0, 229, 163, 0.08);
             border: 1px solid rgba(0, 229, 163, 0.2);
             color: var(--bd-mint-accent);
             border-radius: var(--radius-bd-pill);
             font-family: inherit;
             font-weight: 700;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             text-transform: none;
             letter-spacing: 0.02em;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        @media (min-width: 576px) {
+            .hero-tag {
+                padding: 0.5rem 1rem;
+                font-size: 0.85rem;
+                margin-bottom: 1.5rem;
+            }
         }
 
         .hero-content h1 {
             color: var(--bd-text-title);
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
             line-height: 1.15;
             letter-spacing: -0.03em;
-            font-size: clamp(2.5rem, 5vw, 4.25rem);
+            font-size: clamp(2rem, 6vw, 4.25rem);
         }
 
         .hero-content h1 span.glowing-text {
@@ -91,14 +104,22 @@
 
         .hero-content p {
             color: var(--bd-text-body);
-            font-size: clamp(1.05rem, 1.8vw, 1.15rem);
-            margin-bottom: 2.5rem;
+            font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+            margin-bottom: 2rem;
             line-height: 1.65;
         }
 
         .hero-actions {
             display: flex;
-            gap: 1rem;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        @media (min-width: 992px) {
+            .hero-actions {
+                flex-wrap: nowrap;
+                gap: 1rem;
+            }
         }
 
         @media (max-width: 992px) {
@@ -110,10 +131,11 @@
         @media (max-width: 576px) {
             .hero-actions {
                 flex-direction: column;
-                gap: 0.75rem;
+                gap: 0.65rem;
             }
             .hero-actions .btn {
                 width: 100%;
+                justify-content: center;
             }
         }
 
@@ -135,6 +157,12 @@
             box-shadow: var(--bd-shadow-md);
             position: relative;
             animation: float 6s ease-in-out infinite;
+        }
+
+        @media (max-width: 992px) {
+            .hero-visual-card {
+                max-width: 100%;
+            }
         }
 
         @keyframes float {
@@ -174,27 +202,19 @@
         .visual-code-line.mid { width: 80%; }
         .visual-code-line.accent { background-color: var(--bd-mint-accent); height: 8px; }
 
-        /* Stats Bar */
-        .stats-bar {
-            background-color: var(--bd-teal-card);
-            padding: 2.5rem 0;
-            border-bottom: 1px solid var(--bd-teal-border);
-            position: relative;
-            z-index: 10;
-        }
 
         /* Mission Section */
         .mission-grid {
             display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 4.5rem;
+            grid-template-columns: 1fr;
+            gap: 3rem;
             align-items: center;
         }
 
-        @media (max-width: 992px) {
+        @media (min-width: 992px) {
             .mission-grid {
-                grid-template-columns: 1fr;
-                gap: 3rem;
+                grid-template-columns: 1.1fr 0.9fr;
+                gap: 4.5rem;
             }
         }
 
@@ -223,18 +243,24 @@
 
         /* Corporate Backers List */
         .logos-section {
-            padding: 3.5rem 0;
+            padding: 2.5rem 0;
             background-color: var(--bd-dark-bg);
             border-top: 1px solid var(--bd-teal-border);
             border-bottom: 1px solid var(--bd-teal-border);
         }
 
+        @media (min-width: 768px) {
+            .logos-section {
+                padding: 3.5rem 0;
+            }
+        }
+
         .logos-wrapper {
             display: flex;
-            justify-content: space-around;
+            justify-content: center;
             align-items: center;
             flex-wrap: wrap;
-            gap: 2rem;
+            gap: 1.25rem 2rem;
             opacity: 0.6;
         }
 
@@ -256,10 +282,22 @@
         .banner-cta {
             background-color: var(--bd-teal-card);
             border-radius: var(--radius-bd-card);
-            padding: 3.5rem;
+            padding: 2.5rem 1.5rem;
             text-align: center;
             box-shadow: var(--bd-shadow-md);
             border: 1px solid var(--bd-teal-border);
+        }
+
+        @media (min-width: 576px) {
+            .banner-cta {
+                padding: 3rem 2.5rem;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .banner-cta {
+                padding: 3.5rem;
+            }
         }
 
         .banner-cta h2 {
@@ -298,6 +336,10 @@
                 <li class="nav-item"><a href="programs.html" class="nav-link" id="nav-programs">Programs</a></li>
                 <li class="nav-item"><a href="partner.html" class="nav-link" id="nav-partner">Partner</a></li>
                 <li class="nav-item"><a href="donate.html" class="nav-link" id="nav-donate">Sponsor</a></li>
+                <div class="nav-cta-mobile" style="display:none;">
+                    <a href="partner.html" class="btn btn-secondary">Join Us</a>
+                    <a href="donate.html" class="btn btn-primary">Sponsor Cohort</a>
+                </div>
             </ul>
             
             <div class="nav-cta">
@@ -316,7 +358,7 @@
             <div class="hero-content reveal">
                 <span class="hero-tag"><i class="fa-solid fa-sparkles"></i> AI4BD Career & Portfolio Fellowships</span>
                 <h1>AI4BD Accelerate<br><span class="glowing-text">Launch your AI Career & Portfolio</span></h1>
-                <p>An elite professional gateway specifically modeled after advanced apprentice fellowships. We empower undergraduate and business students from diverse backgrounds in Bangladesh with direct pathways to build high-impact machine learning portfolios, receive expert mentorship, and establish equitable tech leadership.</p>
+                <p>Next generation professional gateway specifically modeled for advanced apprentice fellowships. We empower undergraduate and business students from diverse backgrounds in Bangladesh with direct pathways to build high-impact machine learning portfolios, receive expert mentorship, and establish equitable tech leadership.</p>
                 <div class="hero-actions">
                     <a href="programs.html" class="btn btn-primary" style="padding: 0.85rem 1.8rem; font-size: 0.95rem;">Explore Fellowship Tracks</a>
                     <a href="partner.html" class="btn btn-outline" style="padding: 0.85rem 1.8rem; font-size: 0.95rem;">Match with Tech Mentors</a>
@@ -329,35 +371,12 @@
                         <span class="visual-circle orange"></span>
                         <span class="visual-circle green"></span>
                     </div>
-                    <img src="https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=800&q=80" alt="Bangladeshi Students collaborating on AI" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--bd-teal-border);">
+                    <img src="https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=800&q=80" alt="Bangladeshi Students collaborating on AI" style="width: 100%; height: auto; max-height: 280px; object-fit: cover; border-radius: 12px; display: block; border: 1px solid var(--bd-teal-border);">
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Bangladeshi AI metrics stats area -->
-    <section class="stats-bar">
-        <div class="container">
-            <div class="grid grid-4 text-center">
-                <div class="stat-card">
-                    <div class="stat-number" data-target="5000" data-suffix="+">0</div>
-                    <div class="stat-label">Students Trained</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" data-target="45" data-suffix="+">0</div>
-                    <div class="stat-label">Bangla University Portals</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" data-target="30" data-suffix="+">0</div>
-                    <div class="stat-label">VC & Invest Backers</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" data-target="96" data-suffix="%">0</div>
-                    <div class="stat-label">NLP Accuracy Benchmarks</div>
-                </div>
-            </div>
-        </div>
-    </section>
 
     <!-- Mission Panel -->
     <section class="section section-teal" id="mission-overview">
@@ -367,17 +386,37 @@
                     <span class="tag">Our Purpose</span>
                     <h2>Dismantling barriers in Bangladeshi Tech pipelines.</h2>
                 </div>
-                <p style="margin-bottom: 1.25rem;">Artificial Intelligence is shifting how the world learns, creates, and communicates. For Bangladesh to rise as a global technology leader, our brilliant engineering talent must have direct pathways to state-of-the-art machine learning training and global mentoring.</p>
-                <p style="margin-bottom: 1.75rem;"><strong>AI4BD</strong> is a leading nonprofit platform designed to establish a world-class AI ecosystem in Bangladesh. We develop localized curriculum modules, secure GPU cloud server instances, and connect top students directly with international tech recruiters and venture capital investors.</p>
+                <p style="margin-bottom: 1.5rem;">Artificial Intelligence is shifting how the world learns, creates, and communicates. For Bangladesh to rise as a global technology leader, our brilliant engineering talent must have direct pathways to state-of-the-art machine learning training and global mentoring.</p>
+                
+                <h3 style="margin-top: 2rem; margin-bottom: 0.75rem; font-size: 1.25rem; font-weight: 700; color: var(--bd-mint-accent);">Learn AI. Build Impact. Grow with AI4BD.</h3>
+                <p style="margin-bottom: 2rem;">AI4BD is empowering the next generation of Bangladeshi students through accessible AI education, hands-on experience, and a supportive community — preparing future innovators to solve real-world problems with technology.</p>
+                
                 <a href="about.html" class="btn btn-primary">Discover Our Mission</a>
             </div>
-            <div class="mission-image-container reveal reveal-right">
-                <div class="mission-graphic">
-                    <div class="mission-graphic-icon">
-                        <i class="fa-solid fa-people-group"></i>
+            <div class="mission-image-container reveal reveal-right" style="display: flex; align-items: center;">
+                <div class="flex flex-column" style="gap: 1.5rem; width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column;">
+                    <!-- Card 1 -->
+                    <div class="mission-graphic" style="text-align: left; padding: 2rem; width: 100%; max-width: 100%;">
+                        <div class="mission-graphic-icon" style="font-size: 2.25rem; margin-bottom: 1rem; color: var(--bd-mint-accent); text-align: left; text-shadow: none;">
+                            <i class="fa-solid fa-handshake-angle"></i>
+                        </div>
+                        <h3 style="margin-bottom: 0.5rem; font-size: 1.2rem; color: var(--bd-text-title);">Sponsor Future AI Talents</h3>
+                        <h4 style="margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600; color: var(--bd-mint-accent); line-height: 1.4;">Support the next generation of Bangladeshi AI innovators with AI4BD.</h4>
+                        <p style="font-size: 0.85rem; line-height: 1.55; margin-bottom: 0.75rem; color: var(--bd-text-body);">Your sponsorship helps students access quality AI education, mentorship, workshops, and real-world projects regardless of their background.</p>
+                        <p style="font-size: 0.85rem; line-height: 1.55; margin-bottom: 0.75rem; color: var(--bd-text-body);">Together, we can empower talented youth with the skills and opportunities needed to thrive in the AI-driven future.</p>
+                        <p style="font-size: 0.85rem; line-height: 1.55; margin: 0; color: var(--bd-text-body);">Partner with AI4BD to create impact, inspire innovation, and build a stronger tech ecosystem in Bangladesh.</p>
                     </div>
-                    <h3 style="margin-bottom: 0.5rem; color: var(--bd-text-title);">Sponsor Talents</h3>
-                    <p style="font-size: 0.9rem; line-height: 1.5; margin: 0; color: var(--bd-text-body);">We connect international venture capitals and angel investors directly with elite software engineering graduates in Bangladesh.</p>
+                    
+                    <!-- Card 2 -->
+                    <div class="mission-graphic" style="text-align: left; padding: 2rem; width: 100%; max-width: 100%;">
+                        <div class="mission-graphic-icon" style="font-size: 2.25rem; margin-bottom: 1rem; color: var(--bd-neon-green); text-align: left; text-shadow: none;">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <h3 style="margin-bottom: 1rem; font-size: 1.2rem; color: var(--bd-text-title);">Empowering the Next Generation with AI</h3>
+                        <p style="font-size: 0.85rem; line-height: 1.55; margin-bottom: 0.75rem; color: var(--bd-text-body);">AI4BD is dedicated to empowering Bangladeshi students with the knowledge, skills, and confidence to succeed in the age of Artificial Intelligence.</p>
+                        <p style="font-size: 0.85rem; line-height: 1.55; margin-bottom: 0.75rem; color: var(--bd-text-body);">Through mentorship, hands-on learning, and community support, we help young talents turn ideas into real-world impact.</p>
+                        <p style="font-size: 0.85rem; line-height: 1.55; margin: 0; color: var(--bd-text-body);">Our mission is to make AI education and application accessible, inclusive, and future-focused for every aspiring innovator in Bangladesh.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -486,6 +525,17 @@
                                 <div class="sandbox-gauge-val" id="accuracy-gauge-val">50%</div>
                             </div>
                         </div>
+
+                        <div class="sandbox-visual-panel">
+                            <h4>Students Represented</h4>
+                            <div class="sandbox-gauge-container">
+                                <svg class="sandbox-gauge-svg" width="120" height="120" viewBox="0 0 50 50">
+                                    <circle class="sandbox-gauge-bg" cx="25" cy="25" r="20" />
+                                    <circle class="sandbox-gauge-fill" id="students-gauge-fill" cx="25" cy="25" r="20" stroke-dasharray="62.8 125.6" style="stroke: var(--bd-neon-green);" />
+                                </svg>
+                                <div class="sandbox-gauge-val" id="students-gauge-val">2.20M</div>
+                            </div>
+                        </div>
                     </div>
                     
                     <div class="sandbox-desc-panel">
@@ -533,18 +583,6 @@
                         </div>
                     </div>
                     
-                    <div class="testimonial-slide">
-                        <div class="testimonial-card">
-                            <p class="testimonial-text">"Training university graduates in applied deep learning has been an incredible experience with AI4BD. The Fellowship curriculum is localized, technically challenging, and raises critical questions on Bangla NLP biases."</p>
-                            <div class="testimonial-author">
-                                <div class="author-image" style="background-color: var(--bd-teal-border); width: 44px; height: 44px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.95rem;">FH</div>
-                                <div class="author-info">
-                                    <h4>Farhana Hasan</h4>
-                                    <p>Lecturer & AI Researcher, Chittagong College</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 
                 <div class="slider-controls">
@@ -615,7 +653,6 @@
                     <h4>Who We Are</h4>
                     <ul class="footer-links">
                         <li><a href="about.html" class="footer-link">Our Story</a></li>
-                        <li><a href="about.html#team" class="footer-link">Staff & Board</a></li>
                         <li><a href="partner.html" class="footer-link">Become a Partner</a></li>
                         <li><a href="donate.html" class="footer-link">Sponsor Talent</a></li>
                     </ul>

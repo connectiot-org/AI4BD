@@ -18,9 +18,15 @@
         .page-hero {
             background-color: var(--bd-teal-card);
             color: var(--bd-text-title);
-            padding: 6.5rem 0 3.5rem 0;
+            padding: 5rem 0 2.5rem 0;
             text-align: center;
             border-bottom: 1px solid var(--bd-teal-border);
+        }
+
+        @media (min-width: 768px) {
+            .page-hero {
+                padding: 6.5rem 0 3.5rem 0;
+            }
         }
 
         .page-hero h1 {
@@ -33,29 +39,35 @@
             color: var(--bd-text-body);
             max-width: 550px;
             margin: 0 auto;
-            font-size: 1.1rem;
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
         }
 
         .partner-ways-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 2rem;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
             margin-bottom: 4.5rem;
         }
 
-        @media (max-width: 992px) {
+        @media (min-width: 768px) {
             .partner-ways-grid {
-                grid-template-columns: 1fr;
-                gap: 1.5rem;
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 2rem;
             }
         }
 
         .partner-way-card {
             background-color: var(--bd-teal-card);
             border-radius: var(--radius-bd-card);
-            padding: 2.25rem;
+            padding: 1.75rem;
             box-shadow: var(--bd-shadow-sm);
             border: 1px solid var(--bd-teal-border);
+        }
+
+        @media (min-width: 768px) {
+            .partner-way-card {
+                padding: 2.25rem;
+            }
         }
 
         .partner-way-icon {
@@ -66,15 +78,15 @@
 
         .partner-form-layout {
             display: grid;
-            grid-template-columns: 1.05fr 0.95fr;
-            gap: 4rem;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
             align-items: flex-start;
         }
 
-        @media (max-width: 992px) {
+        @media (min-width: 992px) {
             .partner-form-layout {
-                grid-template-columns: 1fr;
-                gap: 3rem;
+                grid-template-columns: 1.05fr 0.95fr;
+                gap: 4rem;
             }
         }
     </style>
@@ -100,6 +112,10 @@
                 <li class="nav-item"><a href="programs.html" class="nav-link" id="nav-programs">Programs</a></li>
                 <li class="nav-item"><a href="partner.html" class="nav-link active" id="nav-partner">Partner</a></li>
                 <li class="nav-item"><a href="donate.html" class="nav-link" id="nav-donate">Sponsor</a></li>
+                <div class="nav-cta-mobile" style="display:none;">
+                    <a href="partner.html" class="btn btn-secondary">Join Us</a>
+                    <a href="donate.html" class="btn btn-primary">Sponsor Cohort</a>
+                </div>
             </ul>
             
             <div class="nav-cta">
@@ -262,7 +278,6 @@
                     <h4>Who We Are</h4>
                     <ul class="footer-links">
                         <li><a href="about.html" class="footer-link">Our Story</a></li>
-                        <li><a href="about.html#team" class="footer-link">Staff & Board</a></li>
                         <li><a href="partner.html" class="footer-link">Become a Partner</a></li>
                         <li><a href="donate.html" class="footer-link">Sponsor Talent</a></li>
                     </ul>

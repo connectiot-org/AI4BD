@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Explore our three elite career-focused Fellowships: AI & ML, AI Product, and AI & ML Marketing. Find program curriculum outlines, weekly schedules, and FAQs.">
+    <meta name="description" content="Explore our three elite career-focused Fellowships: AI & ML, AI Product, and AI & ML Marketing. Find program curriculum outlines, monthly schedules, and FAQs.">
     <title>Our Programs - AI4BD</title>
     
     <!-- External Icons -->
@@ -18,9 +18,15 @@
         .page-hero {
             background-color: var(--bd-teal-card);
             color: var(--bd-text-title);
-            padding: 6.5rem 0 3.5rem 0;
+            padding: 5rem 0 2.5rem 0;
             text-align: center;
             border-bottom: 1px solid var(--bd-teal-border);
+        }
+
+        @media (min-width: 768px) {
+            .page-hero {
+                padding: 6.5rem 0 3.5rem 0;
+            }
         }
 
         .page-hero h1 {
@@ -33,7 +39,7 @@
             color: var(--bd-text-body);
             max-width: 550px;
             margin: 0 auto;
-            font-size: 1.1rem;
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
         }
 
         .program-block {
@@ -46,15 +52,15 @@
 
         .program-details-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
             align-items: center;
         }
 
-        @media (max-width: 992px) {
+        @media (min-width: 992px) {
             .program-details-grid {
-                grid-template-columns: 1fr;
-                gap: 2.5rem;
+                grid-template-columns: 1fr 1fr;
+                gap: 4rem;
             }
         }
 
@@ -62,9 +68,15 @@
         .schedule-card {
             background-color: var(--bd-teal-card);
             border-radius: var(--radius-bd-card);
-            padding: 2rem;
+            padding: 1.5rem;
             border: 1px solid var(--bd-teal-border);
             box-shadow: var(--bd-shadow-sm);
+        }
+
+        @media (min-width: 576px) {
+            .schedule-card {
+                padding: 2rem;
+            }
         }
 
         .schedule-header {
@@ -108,6 +120,16 @@
             line-height: 1.4;
             color: var(--bd-text-body);
         }
+
+        @media (max-width: 480px) {
+            .schedule-row {
+                flex-direction: column;
+                gap: 0.35rem;
+            }
+            .schedule-week {
+                min-width: auto;
+            }
+        }
     </style>
 </head>
 <body>
@@ -131,6 +153,10 @@
                 <li class="nav-item"><a href="programs.html" class="nav-link active" id="nav-programs">Programs</a></li>
                 <li class="nav-item"><a href="partner.html" class="nav-link" id="nav-partner">Partner</a></li>
                 <li class="nav-item"><a href="donate.html" class="nav-link" id="nav-donate">Sponsor</a></li>
+                <div class="nav-cta-mobile" style="display:none;">
+                    <a href="partner.html" class="btn btn-secondary">Join Us</a>
+                    <a href="donate.html" class="btn btn-primary">Sponsor Cohort</a>
+                </div>
             </ul>
             
             <div class="nav-cta">
@@ -143,8 +169,8 @@
     <!-- Page Hero -->
     <section class="page-hero">
         <div class="container reveal">
-            <h1>Our Flagship Initiatives</h1>
-            <p>Empowering outstanding Bangladeshi engineering talents with GPU cloud instances, structured NLP/Vision curricula, and global VC links.</p>
+            <h1>Our Programs</h1>
+            <p>Select your specialized Fellowship pathway and master advanced machine learning, applied product integration, or growth analytics.</p>
         </div>
     </section>
 
@@ -156,8 +182,8 @@
                     <span class="tag">Deep Tech Track</span>
                     <h2>AI & Machine Learning Fellowship</h2>
                 </div>
-                <p style="margin-bottom: 1rem;">The **AI & Machine Learning Fellowship** is an elite, intensive 10-week technical programme designed specifically for advanced undergraduate and graduate computer science students in Bangladesh looking to build high-performance neural networks.</p>
-                <p style="margin-bottom: 1.5rem;">Under the guidance of Silicon Valley and European machine learning practitioners, you will dive into neural network mathematics, build custom models in PyTorch from scratch, and tackle specialized Natural Language Processing (NLP) challenges geared toward regional Bangla dialects and corpus refining.</p>
+                <p style="margin-bottom: 1rem;">The **AI & Machine Learning Fellowship** is an elite, intensive 6 months technical programme designed specifically for advanced undergraduate and graduate computer science students in Bangladesh looking to build high-performance neural networks.</p>
+                <p style="margin-bottom: 1.5rem;">Under the guidance of European machine learning practitioners, you will dive into neural network mathematics, build custom models in PyTorch from scratch, and tackle specialized Natural Language Processing (NLP) challenges geared toward regional Bangla dialects and corpus refining.</p>
                 
                 <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;">Who should apply:</h3>
                 <ul class="flex flex-column" style="gap: 0.65rem; list-style: none; margin-bottom: 2rem;">
@@ -173,28 +199,28 @@
                     <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--bd-text-title);">AI & ML Fellowship Syllabus</h3>
                 </div>
                 <div class="schedule-row">
-                    <div class="schedule-week">Weeks 1-3</div>
+                    <div class="schedule-week">Months 1-2</div>
                     <div class="schedule-body">
                         <h4>Python & Bangla NLP Foundations</h4>
                         <p>Supervised training, tokenizer custom implementations, and parsing regional Sylheti/Chittagong Bangla dialect datasets.</p>
                     </div>
                 </div>
                 <div class="schedule-row">
-                    <div class="schedule-week">Weeks 4-6</div>
+                    <div class="schedule-week">Months 3-4</div>
                     <div class="schedule-body">
                         <h4>Custom PyTorch Architectures</h4>
                         <p>Designing CNNs and RNNs from scratch, mathematical backpropagation drills, and transformer self-attention mechanisms.</p>
                     </div>
                 </div>
                 <div class="schedule-row">
-                    <div class="schedule-week">Weeks 7-9</div>
+                    <div class="schedule-week">Months 5-6</div>
                     <div class="schedule-body">
                         <h4>Capstone NLP Bias Audit</h4>
                         <p>Collaborating with global mentors to build, train, and test an open-source sentiment classifier targeting Bangla dialect bias.</p>
                     </div>
                 </div>
                 <div class="schedule-row">
-                    <div class="schedule-week">Week 10</div>
+                    <div class="schedule-week">Month 6</div>
                     <div class="schedule-body">
                         <h4>Investor Talent Portal</h4>
                         <p>Mock technical interviews, CV portfolio review sessions, and career-matching with regional VCs and international hiring firms.</p>
@@ -213,28 +239,28 @@
                         <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--bd-text-title);">AI Product Fellowship Syllabus</h3>
                     </div>
                     <div class="schedule-row">
-                        <div class="schedule-week">Weeks 1-3</div>
+                        <div class="schedule-week">Months 1-2</div>
                         <div class="schedule-body">
                             <h4>Applied LLMs & API Systems</h4>
                             <p>Prompt engineering, custom instruction tuning, structuring output JSONs, and robust client-side API rate handling.</p>
                         </div>
                     </div>
                     <div class="schedule-row">
-                        <div class="schedule-week">Weeks 4-6</div>
+                        <div class="schedule-week">Months 3-4</div>
                         <div class="schedule-body">
                             <h4>Vector DBs & RAG Architectures</h4>
                             <p>Retrieval-Augmented Generation, chunking parameters, cosine similarity, and semantic storage like Pinecone and Milvus.</p>
                         </div>
                     </div>
                     <div class="schedule-row">
-                        <div class="schedule-week">Weeks 7-9</div>
+                        <div class="schedule-week">Months 5-6</div>
                         <div class="schedule-body">
                             <h4>Capstone Product Build</h4>
                             <p>Building and shipping a full-stack, responsive AI-powered web or mobile app configured to solve local challenges.</p>
                         </div>
                     </div>
                     <div class="schedule-row">
-                        <div class="schedule-week">Week 10</div>
+                        <div class="schedule-week">Month 6</div>
                         <div class="schedule-body">
                             <h4>Demo Day & Recruitment</h4>
                             <p>Exhibiting functional, deployed software products directly to global startup founders, tech recruiters, and angel investors.</p>
@@ -317,7 +343,7 @@
                     </div>
                     <div class="accordion-content">
                         <div class="accordion-inner">
-                            <p>Yes. You can indicate your interest in multiple tracks inside the application portal. However, due to the rigorous, high-performance nature of the 10-week syllabus, accepted students can only enroll in a single track per cohort to ensure they can fully focus on their capstone projects and mentor review sessions.</p>
+                            <p>Yes. You can indicate your interest in multiple tracks inside the application portal. However, due to the rigorous, high-performance nature of the 6 months syllabus, accepted students can only enroll in a single track per cohort to ensure they can fully focus on their capstone projects and mentor review sessions.</p>
                         </div>
                     </div>
                 </div>
@@ -368,7 +394,6 @@
                     <h4>Who We Are</h4>
                     <ul class="footer-links">
                         <li><a href="about.html" class="footer-link">Our Story</a></li>
-                        <li><a href="about.html#team" class="footer-link">Staff & Board</a></li>
                         <li><a href="partner.html" class="footer-link">Become a Partner</a></li>
                         <li><a href="donate.html" class="footer-link">Sponsor Talent</a></li>
                     </ul>
