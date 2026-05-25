@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Support AI4BD. Your sponsorships fund student GPU server slots, curriculum development, and professional mentorship portals for Bangladeshi tech talent.">
-    <title>Sponsorship Portal - AI4BD</title>
+    <title>Donate & Sponsor - AI4BD</title>
     
     <!-- External Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -15,195 +15,399 @@
     
     <!-- Page Specific Styles -->
     <style>
-        .page-hero {
-            background-color: var(--bd-teal-card);
-            color: var(--bd-text-title);
-            padding: 5rem 0 2.5rem 0;
-            text-align: center;
-            border-bottom: 1px solid var(--bd-teal-border);
+        /* ── DONATE HERO ───────────────────────────────── */
+        .donate-hero {
+            position: relative;
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #00120f 0%, #012b24 50%, #001f1a 100%);
+            padding-top: 5rem;
         }
 
         @media (min-width: 768px) {
-            .page-hero {
-                padding: 6.5rem 0 3.5rem 0;
-            }
+            .donate-hero { padding-top: 6.5rem; }
         }
 
-        .page-hero h1 {
-            color: var(--bd-text-title);
-            margin-bottom: 0.75rem;
-            letter-spacing: -0.03em;
+        .donate-hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
         }
 
-        .page-hero p {
-            color: var(--bd-text-body);
-            max-width: 550px;
-            margin: 0 auto;
-            font-size: clamp(0.95rem, 2vw, 1.1rem);
+        /* Glowing orb effects */
+        .donate-hero-bg::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,229,163,0.10) 0%, transparent 70%);
         }
 
-        .donate-layout {
+        .donate-hero-bg::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,229,163,0.07) 0%, transparent 70%);
+        }
+
+        .donate-hero-inner {
+            position: relative;
+            z-index: 2;
             display: grid;
             grid-template-columns: 1fr;
-            gap: 2.5rem;
-            align-items: flex-start;
+            gap: 3rem;
+            align-items: center;
         }
 
-        @media (min-width: 992px) {
-            .donate-layout {
-                grid-template-columns: 1fr 1fr;
-                gap: 4.5rem;
+        @media (min-width: 1024px) {
+            .donate-hero-inner {
+                grid-template-columns: 1.1fr 0.9fr;
+                gap: 5rem;
             }
         }
 
-        /* Donation Card Panel */
-        .donate-card {
-            background-color: var(--bd-teal-card);
-            border-radius: var(--radius-bd-card);
-            padding: 1.5rem;
-            box-shadow: var(--bd-shadow-md);
-            border: 1px solid var(--bd-teal-border);
-        }
-
-        @media (min-width: 576px) {
-            .donate-card {
-                padding: 2rem;
-            }
-        }
-
-        @media (min-width: 992px) {
-            .donate-card {
-                padding: 3rem;
-            }
-        }
-
-        .donate-amounts-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.75rem;
+        /* Left — mission text */
+        .donate-hero-text .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--bd-mint-accent);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
             margin-bottom: 1.25rem;
         }
 
-        @media (max-width: 420px) {
-            .donate-amounts-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
+        .donate-hero-text h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            color: var(--bd-text-title);
+            line-height: 1.12;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
         }
 
-        .donation-amount-btn {
-            background-color: var(--bd-dark-bg);
+        .donate-hero-text h1 .highlight {
+            color: var(--bd-mint-accent);
+            text-shadow: 0 0 30px rgba(0,229,163,0.25);
+        }
+
+        .donate-hero-text .mission-para {
+            font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+            line-height: 1.75;
+            color: var(--bd-text-body);
+            margin-bottom: 2rem;
+        }
+
+        .donate-hero-text .hero-trust {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.85rem;
+            color: var(--bd-text-muted);
+        }
+
+        .donate-hero-text .hero-trust i {
+            color: var(--bd-mint-accent);
+        }
+
+        /* Right — donation card */
+        .donate-form-card {
+            background: rgba(1, 43, 36, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--bd-teal-border);
-            border-radius: var(--radius-bd-control);
-            padding: 0.85rem;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(0,229,163,0.06);
+        }
+
+        @media (min-width: 576px) {
+            .donate-form-card { padding: 2.5rem; }
+        }
+
+        .donate-form-card .card-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--bd-mint-accent);
+            margin-bottom: 0.35rem;
+        }
+
+        .donate-form-card h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--bd-text-title);
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .amount-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+        }
+
+        .amount-btn {
+            background: var(--bd-dark-bg);
+            border: 1px solid var(--bd-teal-border);
+            border-radius: 10px;
+            padding: 0.75rem 0.5rem;
             font-family: inherit;
             font-weight: 700;
-            font-size: 1.1rem;
+            font-size: 1rem;
             color: var(--bd-text-title);
             cursor: pointer;
             transition: var(--transition-bd-fast);
             text-align: center;
         }
 
-        .donation-amount-btn:hover {
+        .amount-btn:hover {
             border-color: var(--bd-mint-accent);
             color: var(--bd-mint-accent);
+            background: rgba(0,229,163,0.04);
         }
 
-        .donation-amount-btn.active {
-            background-color: var(--bd-mint-accent);
+        .amount-btn.active {
+            background: var(--bd-mint-accent);
             border-color: var(--bd-mint-accent);
             color: var(--bd-dark-bg);
-            box-shadow: 0 4px 10px rgba(0, 229, 163, 0.25);
+            box-shadow: 0 4px 16px rgba(0,229,163,0.3);
         }
 
-        .custom-amount-wrapper {
+        .custom-amount-row {
             position: relative;
-            margin-bottom: 1.75rem;
+            margin-bottom: 1.5rem;
         }
 
-        .custom-amount-symbol {
+        .custom-symbol {
             position: absolute;
-            left: 1.25rem;
+            left: 1rem;
             top: 50%;
             transform: translateY(-50%);
             font-weight: 700;
-            font-size: 1.05rem;
+            font-size: 1rem;
             color: var(--bd-text-body);
+            pointer-events: none;
         }
 
-        .custom-amount-input {
-            padding-left: 2.25rem !important;
+        .custom-input {
+            padding-left: 2rem !important;
             font-weight: 700;
-            font-size: 1.05rem;
+            font-size: 1rem;
         }
 
-        /* Payment Providers List */
-        .payment-methods {
+        .form-field {
             display: flex;
-            gap: 1.25rem;
-            margin-bottom: 1.75rem;
-            justify-content: center;
-            font-size: 1.6rem;
-            color: var(--bd-text-body);
-            border-bottom: 1px solid var(--bd-teal-border);
-            padding-bottom: 1.25rem;
+            flex-direction: column;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
         }
 
-        .payment-method-icon {
-            cursor: pointer;
+        .form-field label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--bd-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-field input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--bd-teal-border);
+            outline: none;
+            font-family: inherit;
+            font-size: 0.9rem;
+            background: var(--bd-dark-bg);
+            color: var(--bd-text-title);
             transition: var(--transition-bd-fast);
         }
 
-        .payment-method-icon:hover {
-            color: var(--bd-mint-accent);
-            transform: scale(1.1);
+        .form-field input:focus {
+            border-color: var(--bd-mint-accent);
+            background: rgba(0,229,163,0.03);
         }
 
-        /* Impact List */
-        .impact-list {
-            list-style: none;
+        .form-field input::placeholder {
+            color: var(--bd-text-muted);
+        }
+
+        .pay-methods {
             display: flex;
-            flex-direction: column;
+            gap: 1rem;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--bd-text-muted);
+            padding: 1rem 0;
+            border-top: 1px solid var(--bd-teal-border);
+            margin-top: 1.25rem;
+        }
+
+        .pay-methods i {
+            transition: var(--transition-bd-fast);
+            cursor: default;
+        }
+
+        .pay-methods i:hover {
+            color: var(--bd-mint-accent);
+        }
+
+        /* ── IMPACT STATS BAR ──────────────────────────── */
+        .stats-bar {
+            background: var(--bd-teal-card);
+            border-top: 1px solid var(--bd-teal-border);
+            border-bottom: 1px solid var(--bd-teal-border);
+            padding: 2.5rem 0;
+        }
+
+        .stats-bar-inner {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
             gap: 1.5rem;
+            text-align: center;
         }
 
-        .impact-item {
-            background-color: var(--bd-teal-card);
-            border-radius: var(--radius-bd-card);
-            padding: 1.75rem;
-            box-shadow: var(--bd-shadow-sm);
-            border: 1px solid var(--bd-teal-border);
-            display: flex;
-            gap: 1.25rem;
-            align-items: flex-start;
+        @media (min-width: 768px) {
+            .stats-bar-inner {
+                grid-template-columns: repeat(4, 1fr);
+            }
         }
 
-        .impact-cost {
+        .stat-item .stat-num {
+            font-size: 2.25rem;
             font-weight: 800;
-            font-size: 1.45rem;
             color: var(--bd-mint-accent);
-            background-color: var(--bd-dark-bg);
-            min-width: 75px;
-            height: 50px;
-            border-radius: var(--radius-bd-control);
+            letter-spacing: -0.03em;
+            line-height: 1;
+            margin-bottom: 0.4rem;
+            text-shadow: 0 0 20px rgba(0,229,163,0.2);
+        }
+
+        .stat-item .stat-desc {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--bd-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* ── HOW IT HELPS SECTION ──────────────────────── */
+        .help-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 768px) {
+            .help-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .help-card {
+            background: var(--bd-teal-card);
+            border: 1px solid var(--bd-teal-border);
+            border-radius: 18px;
+            padding: 1.75rem;
+            transition: var(--transition-bd);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .help-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--bd-mint-accent), transparent);
+            opacity: 0;
+            transition: var(--transition-bd-fast);
+        }
+
+        .help-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--bd-mint-accent);
+            box-shadow: var(--bd-shadow-md);
+        }
+
+        .help-card:hover::before { opacity: 1; }
+
+        .help-card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(0,229,163,0.08);
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid var(--bd-teal-border);
+            font-size: 1.25rem;
+            color: var(--bd-mint-accent);
+            margin-bottom: 1.1rem;
         }
 
-        .impact-desc h3 {
+        .help-card h3 {
             font-size: 1rem;
-            margin-bottom: 0.2rem;
             font-weight: 700;
             color: var(--bd-text-title);
+            margin-bottom: 0.5rem;
         }
 
-        .impact-desc p {
-            font-size: 0.85rem;
-            margin: 0;
-            line-height: 1.45;
+        .help-card p {
+            font-size: 0.875rem;
+            line-height: 1.6;
             color: var(--bd-text-body);
+            margin: 0;
+        }
+
+        /* ── QUOTE STRIP ───────────────────────────────── */
+        .quote-strip {
+            background: linear-gradient(135deg, rgba(0,229,163,0.05) 0%, rgba(0,77,64,0.3) 100%);
+            border: 1px solid rgba(0,229,163,0.12);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        @media (min-width: 768px) {
+            .quote-strip { padding: 3.5rem 4rem; }
+        }
+
+        .quote-strip blockquote {
+            font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+            font-weight: 600;
+            color: var(--bd-text-title);
+            line-height: 1.6;
+            margin: 0 0 1.5rem 0;
+            letter-spacing: -0.01em;
+        }
+
+        .quote-strip blockquote .accent {
+            color: var(--bd-mint-accent);
+        }
+
+        .quote-strip cite {
+            font-size: 0.85rem;
+            color: var(--bd-text-muted);
+            font-style: normal;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
         }
     </style>
 </head>
@@ -241,94 +445,81 @@
         </div>
     </header>
 
-    <!-- Page Hero -->
-    <section class="page-hero">
-        <div class="container reveal">
-            <h1>Sponsorship & Investment Portal</h1>
-            <p>Every dollar you invest funds GPU server hardware allocations, custom university syllabus designs, and talent cohorts.</p>
+    <!-- ── DONATE HERO ───────────────────────── -->
+    <section class="donate-hero">
+        <div class="donate-hero-bg"></div>
+        <div class="container donate-hero-inner">
+
+            <!-- LEFT: Mission Text -->
+            <div class="donate-hero-text reveal reveal-left">
+                <p class="eyebrow"><i class="fa-solid fa-sparkles"></i> Make a Difference Today</p>
+                <h1>Envision a future where <span class="highlight">AI is rooted in our shared humanity.</span></h1>
+                <p class="mission-para">
+                    Designed to solve our most pressing challenges, protect our planet, and improve lives everywhere — you can make this a reality. Your donation to AI4BD empowers the next generation of leaders, fosters ethical and responsible technology, and drives innovation.
+                </p>
+                <p class="mission-para" style="margin-bottom: 2.25rem;">
+                    Join us in ensuring the future of AI is <strong style="color: var(--bd-text-title);">built by the people, for the people.</strong> Every taka and every dollar you give goes directly to funding Bangladeshi student fellowships, GPU cloud resources, and world-class mentorship.
+                </p>
+                <div class="hero-trust">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>501(c)(3) registered nonprofit &nbsp;·&nbsp; 100% of donations fund student programs &nbsp;·&nbsp; SSL secured</span>
+                </div>
+            </div>
+
+            <!-- RIGHT: Donation Form -->
+            <div class="donate-form-card reveal reveal-right" id="donate-panel">
+                <p class="card-label">Sponsorship Portal</p>
+                <h2>Support AI4BD Today</h2>
+
+                <form id="donate-form">
+                    <!-- Amount buttons -->
+                    <div class="amount-grid">
+                        <button type="button" class="amount-btn" data-val="$25">$25</button>
+                        <button type="button" class="amount-btn active" data-val="$50">$50</button>
+                        <button type="button" class="amount-btn" data-val="$100">$100</button>
+                        <button type="button" class="amount-btn" data-val="$250">$250</button>
+                        <button type="button" class="amount-btn" data-val="$500">$500</button>
+                        <button type="button" class="amount-btn" data-val="$1000">$1,000</button>
+                    </div>
+
+                    <!-- Custom amount -->
+                    <div class="custom-amount-row">
+                        <span class="custom-symbol">$</span>
+                        <input type="number" id="custom-donation-amount" class="form-input custom-input" placeholder="Enter custom amount" min="5">
+                    </div>
+
+                    <!-- Name & Email -->
+                    <div class="form-field">
+                        <label for="donor-name">Full Name</label>
+                        <input type="text" id="donor-name" placeholder="Sarah Jenkins" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="donor-email">Email Address</label>
+                        <input type="email" id="donor-email" placeholder="sarah@example.com" required>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1rem; margin-top: 0.5rem; border-radius: 12px;">
+                        <i class="fa-solid fa-heart" style="margin-right: 0.4rem;"></i> Donate Securely
+                    </button>
+                </form>
+
+                <!-- Payment icons -->
+                <div class="pay-methods">
+                    <i class="fab fa-cc-visa" title="Visa"></i>
+                    <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+                    <i class="fab fa-cc-paypal" title="PayPal"></i>
+                    <i class="fab fa-apple-pay" title="Apple Pay"></i>
+                    <i class="fab fa-google-pay" title="Google Pay"></i>
+                </div>
+            </div>
+
         </div>
     </section>
 
-    <!-- Donation Section -->
-    <section class="section" id="donate-panel">
-        <div class="container donate-layout">
-            <!-- Left Column: Impact descriptions -->
-            <div class="reveal reveal-left">
-                <div class="section-header" style="margin-left: 0; margin-bottom: 2rem;">
-                    <span class="tag">Your Impact</span>
-                    <h2>How your sponsorship creates equity</h2>
-                </div>
-                <p style="margin-bottom: 2rem;">As a registered 501(c)(3) nonprofit, we rely entirely on the generosity of individuals, VC firms, and sponsors to run our initiatives. Because we operate virtually, 100% of student donations go directly toward program materials, cloud GPU credits, and professional portfolio reviews.</p>
-                
-                <ul class="impact-list">
-                    <li class="impact-item">
-                        <div class="impact-cost">$25</div>
-                        <div class="impact-desc">
-                            <h3>GPU Compute & API Tokens</h3>
-                            <p>Sponsors server API hosting and small machine learning runtime tokens for one Fellow's capstone project.</p>
-                        </div>
-                    </li>
-                    <li class="impact-item">
-                        <div class="impact-cost">$150</div>
-                        <div class="impact-desc">
-                            <h3>Dedicated GPU Cloud Instances</h3>
-                            <p>Funds high-performance server slices (e.g. RTX 4090 or A100 slots) for one AI & ML Fellow to run advanced neural network training.</p>
-                        </div>
-                    </li>
-                    <li class="impact-item">
-                        <div class="impact-cost">$600</div>
-                        <div class="impact-desc">
-                            <h3>Full Student Fellowship Slot</h3>
-                            <p>Completely covers one BUET/DU student's slot in any of our three Fellowship tracks, including direct global mentor matching, study materials, and job placement tools.</p>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-            
-            <!-- Right Column: Donation dashboard card -->
-            <div class="donate-card reveal reveal-right">
-                <h3 style="margin-bottom: 1.25rem; text-align: center; font-size: 1.15rem; font-weight: 700; color: var(--bd-text-title);">Sponsorship Dashboard</h3>
-                
-                <div class="payment-methods">
-                    <i class="fab fa-cc-visa payment-method-icon" aria-label="Visa Card"></i>
-                    <i class="fab fa-cc-mastercard payment-method-icon" aria-label="Mastercard Card"></i>
-                    <i class="fab fa-cc-paypal payment-method-icon" aria-label="PayPal"></i>
-                    <i class="fab fa-apple-pay payment-method-icon" aria-label="Apple Pay"></i>
-                    <i class="fab fa-google-pay payment-method-icon" aria-label="Google Pay"></i>
-                </div>
-                
-                <form id="donate-form">
-                    <div class="donate-amounts-grid">
-                        <button type="button" class="donation-amount-btn" data-val="$25">$25</button>
-                        <button type="button" class="donation-amount-btn active" data-val="$50">$50</button>
-                        <button type="button" class="donation-amount-btn" data-val="$100">$100</button>
-                        <button type="button" class="donation-amount-btn" data-val="$250">$250</button>
-                        <button type="button" class="donation-amount-btn" data-val="$500">$500</button>
-                        <button type="button" class="donation-amount-btn" data-val="$1000">$1000</button>
-                    </div>
-                    
-                    <div class="custom-amount-wrapper">
-                        <span class="custom-amount-symbol">$</span>
-                        <input type="number" id="custom-donation-amount" class="form-input custom-amount-input" placeholder="Custom Amount" min="5">
-                    </div>
-                    
-                    <div class="ios-form-group">
-                        <div class="ios-form-row">
-                            <label class="ios-form-label" for="donor-name">Name</label>
-                            <input type="text" id="donor-name" class="ios-form-input" placeholder="Sarah Jenkins" required>
-                        </div>
-                        
-                        <div class="ios-form-row">
-                            <label class="ios-form-label" for="donor-email">Email</label>
-                            <input type="email" id="donor-email" class="ios-form-input" placeholder="sarah@example.com" required>
-                        </div>
-                    </div>
-                    
-                    <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fa-solid fa-heart"></i> Submit Secure Donation</button>
-                </form>
-            </div>
-        </div>
-    </section>
+
+
+
 
     <!-- Clean iOS Footer -->
     <footer class="footer">
@@ -388,6 +579,27 @@
     </footer>
 
     <!-- Core Scripts -->
+    <script>
+        // Wire up the new amount buttons (they use class 'amount-btn' not 'donation-amount-btn')
+        document.addEventListener('DOMContentLoaded', () => {
+            const amountBtns = document.querySelectorAll('.amount-btn');
+            const customInput = document.getElementById('custom-donation-amount');
+
+            amountBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    amountBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (customInput) customInput.value = '';
+                });
+            });
+
+            if (customInput) {
+                customInput.addEventListener('input', () => {
+                    amountBtns.forEach(b => b.classList.remove('active'));
+                });
+            }
+        });
+    </script>
     <script src="js/main.js"></script>
 </body>
 </html>
