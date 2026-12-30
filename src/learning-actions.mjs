@@ -16,7 +16,7 @@ const privateEntry=async(db,id,user)=>{
 }
 const csvRows = text => text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
 export async function learningAction(d,ctx){
-  const {db,user,role,cat,val,opt,mail,num,choice,url,log,quota}=ctx
+  const {db,user,role,cat,val,opt,mail,num,choice,url,log,quota,requireVerified}=ctx
   const action=d.action.slice(4)
   const director=()=>requireManager(role)
   const team=()=>getOrg(db,val('org'),user)
@@ -250,6 +250,8 @@ export async function learningAction(d,ctx){
     const c=await db.get('course',invite?org.cid:val('cid'))
     check(available(c)&&c.mode===(invite?'team':'open'),'Course unavailable.',403)
     check(d.consent==='yes','Please confirm the terms.')
+    // Identity policy: enrolment and accepting a seat require a verified email.
+    await requireVerified(db,user)
     const prior=await db.get('enrol',joinId(user,c.id))
     check(!prior||invite&&prior.removed&&prior.org===org.id,'You already have a record for this course. Contact support.',409)
     if(!invite)check((await courseMembers(db,c.id)).length<c.capacity,'No places left.',409)

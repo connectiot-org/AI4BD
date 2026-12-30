@@ -348,6 +348,7 @@ async function route(req, res, requestId) {
       l,
       // Hosted deployments without storage render static content; say so honestly.
       storageUnavailable: live && !enabled,
+      unverified: !!(user && acc.unverified),
       private:
         path.startsWith('/tour/') ||
         privatePaths.includes(path) ||

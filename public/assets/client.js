@@ -215,7 +215,7 @@
         const verify = $('#verify'),
           f = $('form', verify)
         const instructions = $('[data-instructions]',verify)
-        if (instructions) instructions.textContent = (document.documentElement.lang === 'bn'
+        if (instructions && body.intent !== 'verification') instructions.textContent = (document.documentElement.lang === 'bn'
           ? 'অ্যাকাউন্ট থাকলে রিসেট কোড পাবেন — ' : 'If this address is registered or invited, check the inbox and spam folder for ') + body.email
         if(form===first && !form.hidden) f.reset()
         else f.elements.code.value = ''

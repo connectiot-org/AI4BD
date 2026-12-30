@@ -28,7 +28,7 @@ import {
 } from './catalog.mjs'
 import { assist } from './assistant.mjs'
 import {returnPath} from './return-path.mjs'
-import { authenticate, memberDetails, registrationWorkspace, updateUsername } from './identity.mjs'
+import { authenticate, memberDetails, registrationWorkspace, updateUsername, requireVerified } from './identity.mjs'
 import { registrationDestination } from './workspaces.mjs'
 import { learningAction } from './learning-actions.mjs'
 import { admit, project, notice } from './learning.mjs'
@@ -225,7 +225,7 @@ export async function perform(d, c) {
     }
     const log = (event, id) => db.log(user, event, id)
     if (typeof action === 'string' && action.startsWith('lms.'))
-      return learningAction(d,{db,user,role,cat,val,opt,mail,num,choice,url,log,quota})
+      return learningAction(d,{db,user,role,cat,val,opt,mail,num,choice,url,log,quota,requireVerified})
     if (action === 'readNotice') {
       const message = await db.get('mail', val('id'))
       check(message?.owner === user, 'Message not found.', 404)
@@ -304,7 +304,11 @@ export async function perform(d, c) {
         hours: val('hours', 35, submit),
       }
       if (info.hours) num(info.hours, 1, 100)
-      if (submit) consent()
+      if (submit) {
+        consent()
+        // Identity policy: an application binds AI4BD to a person.
+        await requireVerified(db, user)
+      }
       const reference =
         old?.reference ||
         ref(cohort.tracks[0].startsWith('research') ? 'AX' : 'AC')

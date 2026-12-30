@@ -175,3 +175,54 @@ test('Vercel Postgres aliases work and invalid configuration never enables local
     assert.deepEqual(JSON.parse(child.stdout),[expected,false,expected])
   }
 })
+
+test('Hosted accounts must verify their email with a single-use code before applying (PostgreSQL)', async () => {
+  if (!pg) return
+  const post=(cookie,data)=>nativeFetch(address+'/api/site?__route=actions',{method:'POST',
+    headers:{'X-AI4BD':'1','Content-Type':'application/json',cookie},body:JSON.stringify(data)})
+  const page=async(cookie,route)=>(await nativeFetch(address+'/api/site?__route='+route,{headers:{cookie}})).text()
+  // The administrator from the first test opens an intake.
+  const admin=await action({action:'password',identifier:'staff-hosted@example.test',password:'hosted test recovery pass'})
+  const adminCookie=admin.headers.get('set-cookie').split(';')[0]
+  const cohort=await post(adminCookie,{action:'cohort',id:'pilot-2030',title:'Pilot intake',description:'Verification test intake',
+    tracks:['ai-ml'],start:'2026-01-01T00:00:00Z',end:'2099-01-01T00:00:00Z',capacity:5,published:'yes'})
+  assert.equal(cohort.status,200,await cohort.text())
+  // A new member registers and is signed in, but unverified.
+  const email='student-hosted@example.test',password='a-long-student-password'
+  const registered=await action({action:'register',workspace:'student',email,password,confirmPassword:password,
+    name:'Test Student',phone:'+8801712345678',country:'Bangladesh',username:''})
+  const registeredBody=await registered.text()
+  assert.equal(registered.status,200,registeredBody)
+  const cookie=registered.headers.get('set-cookie').split(';')[0]
+  const application={action:'apply',cohort:'pilot-2030',track:'ai-ml',second:'',third:'',name:'Test Student',school:'Test University',
+    skills:'Python',statement:'I want to learn.',hours:'10',consent:'yes',mode:'submit'}
+  const blocked=await post(cookie,application)
+  assert.equal(blocked.status,403)
+  assert.match((await blocked.json()).message,/Verify your email/)
+  assert.match(await page(cookie,'dashboard'),/verify-note/)
+  const security=await page(cookie,'account/security')
+  assert.match(security,/data-action="code"/)
+  assert.match(security,/name="intent" value="verification"/)
+  // Request a code, confirm it, then the same code cannot be reused.
+  const sent=await post(cookie,{action:'code',intent:'verification'})
+  const sentBody=await sent.text()
+  assert.equal(sent.status,200,sentBody)
+  const challenge=JSON.parse(sentBody).challenge
+  const mail=captured.at(-1).text
+  assert.match(mail,/verification code/i)
+  const code=mail.match(/\b[0-9]{8}\b/)[0]
+  const confirmed=await post(cookie,{action:'verify',intent:'verification',challenge,code,next:'/dashboard'})
+  const confirmedBody=await confirmed.text()
+  assert.equal(confirmed.status,200,confirmedBody)
+  assert.equal(JSON.parse(confirmedBody).verified,true)
+  const replay=await post(cookie,{action:'verify',intent:'verification',challenge,code})
+  assert.equal(replay.status,401)
+  assert.doesNotMatch(await page(cookie,'dashboard'),/verify-note/)
+  assert.match(await page(cookie,'account/security'),/data-verified|Verified/)
+  assert.doesNotMatch(await page(cookie,'account/security'),/data-action="code"/)
+  // With a verified address the application is accepted exactly once.
+  const accepted=await post(cookie,application)
+  const acceptedBody=await accepted.text()
+  assert.equal(accepted.status,200,acceptedBody)
+  assert.ok(JSON.parse(acceptedBody).ref)
+})

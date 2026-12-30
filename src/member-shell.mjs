@@ -1,5 +1,6 @@
 import {entrances} from './learning.mjs'
 import {form,icon} from './ui.mjs'
+import {canRecover} from './db.mjs'
 
 export async function memberShell(c,p){
   if(c.onboarding||!c.private||!c.user||/^\/(tour|verify|search|forgot-password)(\/|$)/.test(c.path))return
@@ -18,7 +19,10 @@ export async function memberShell(c,p){
   if(!['student','instructor'].includes(role))work.push(['/admin',l('Staff workspace','স্টাফ প্যানেল'),'briefcase-business'])
   if(flags.director)work.push(['/admin/learning',l('Learning admin','কোর্স পরিচালনা'),'layers'])
   c.member=true
-  p.body=`<div class="member-shell"><aside class="member-sidebar">
+  const verify=c.unverified&&c.path!=='/account/security'&&canRecover
+    ?`<div class="locale-note verify-note" role="status"><div class="wrap">${l('Your email address is not verified yet. Verifying it is required for applications and enrolment. ','আপনার ইমেইল এখনও যাচাই হয়নি। আবেদন ও ভর্তির জন্য ইমেইল যাচাই প্রয়োজন। ')}<a href="/account/security">${l('Verify now','এখনই যাচাই করুন')}</a></div></div>`
+    :''
+  p.body=`${verify}<div class="member-shell"><aside class="member-sidebar">
   <button type="button" aria-expanded="false" aria-controls="rail" data-rail-toggle>${icon('menu')}${l('Workspace menu','পোর্টাল মেনু')}${icon('chevron-down')}</button>
   <div role="navigation" aria-label="Member" id="rail">
   ${group(l('Personal','ব্যক্তিগত'),[
