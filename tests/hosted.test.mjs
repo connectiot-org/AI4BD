@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { spawnSync } from 'node:child_process'
 const env = process.env
-const pg = env.AI4BD_TEST_PG === '1' ? env.DATABASE_URL : ''
-if (pg)
-  assert.match(pg, /^postgres(?:ql)?:\/\/test@127\.0\.0\.1:\d+\/postgres$/)
+import { isolatedDatabase, resetDatabase } from './helpers/database.mjs'
+const pg = isolatedDatabase()
+if (pg) await resetDatabase(pg)
 Object.assign(env, {
   NODE_ENV: 'test',
   DATABASE_URL: pg,
@@ -16,6 +16,9 @@ Object.assign(env, {
   VERCEL: '',
   MAIL_FROM: 'AI4BD <test@example.test>',
   RESEND_API_KEY: 'mocked-in-this-test',
+  AI4BD_SITE_URL: 'https://example.test',
+  CRON_SECRET: 'test-cron-secret',
+  AI4BD_TEST_LOGS: '1',
 })
 const { default: handler } = await import('../api/site.js')
 const { cfg, practice, close } = await import('../src/db.mjs')
@@ -107,7 +110,61 @@ test('Hosted health probe reflects storage and never returns identities or secre
   assert.equal(response.status,pg?200:503)
   assert.equal(result.storage,pg?'connected':'missing')
   assert.equal(result.authentication,pg?'configured':'unavailable')
-  assert.doesNotMatch(JSON.stringify(result),/postgres:|example\.test|mocked-in-this-test|@/)
+  assert.equal(result.schema,pg?'current':'missing')
+  assert.equal(result.schemaVersion,1)
+  assert.equal(result.assistant,'disabled')
+  // A built checkout reports the 7-character commit; an unbuilt one reports null.
+  assert.ok(result.release===null||/^[a-f0-9]{7}$/.test(result.release))
+  // Required settings that are absent are named, never valued.
+  assert.deepEqual(result.missing,pg?[]:['DATABASE_URL'])
+  assert.doesNotMatch(JSON.stringify(result),/postgres:|example\.test|mocked-in-this-test|test-cron-secret|@/)
+})
+test('Liveness answers without storage and carries no configuration', async()=>{
+  const response=await nativeFetch(address+'/api/site?__route=health/live')
+  assert.equal(response.status,200)
+  assert.deepEqual(Object.keys(await response.json()).sort(),['ok','release'])
+  assert.equal(response.headers.get('cache-control'),'private, no-store')
+})
+test('A hosted site without storage says so instead of presenting empty lists as current', async()=>{
+  for (const [route, text] of [['/apply','temporarily unavailable'],['/bn/apply','সাময়িকভাবে অনুপলব্ধ']]) {
+    const html=await (await nativeFetch(address+'/api/site?__route='+route.slice(1))).text()
+    assert.equal(html.includes('role="status"'),!pg,route)
+    assert.equal(html.includes(text),!pg,route)
+    assert.match(html,/info@ai4bd\.org/)
+  }
+})
+test('The cron worker refuses requests without the configured secret', async()=>{
+  const url=address+'/api/site?__route=api/cron'
+  const denied=await nativeFetch(url,{headers:{authorization:'Bearer wrong-secret'}})
+  assert.equal(denied.status,403)
+  const none=await nativeFetch(url)
+  assert.equal(none.status,403)
+  const allowed=await nativeFetch(url,{headers:{authorization:'Bearer test-cron-secret'}})
+  assert.equal(allowed.status,pg?200:503)
+})
+test('Request logs are structured, correlated and free of credentials', async()=>{
+  const lines=[],original={log:console.log,error:console.error,warn:console.warn}
+  for (const k of ['log','error','warn']) console[k]=(line)=>lines.push(String(line))
+  try {
+    const live=await nativeFetch(address+'/api/site?__route=health/live')
+    const requestId=live.headers.get('x-request-id')
+    assert.match(requestId,/^[a-f0-9-]{36}$/)
+    // Without storage the action fails safely (503); with storage a wrong password is refused (401).
+    const denied=await action({action:'password',identifier:'staff-hosted@example.test',password:'a-wrong-password-value'})
+    assert.equal(denied.status,pg?401:503)
+    await new Promise((r)=>setImmediate(r))
+    const events=lines.map((line)=>JSON.parse(line))
+    const completed=events.find((e)=>e.event==='request'&&e.requestId===requestId)
+    assert.equal(completed.route,'/health/live')
+    assert.equal(completed.status,200)
+    assert.equal(typeof completed.ms,'number')
+    if (pg) assert.ok(events.some((e)=>e.event==='access_denied'&&e.action==='password'&&e.signedIn===false))
+    assert.ok(events.some((e)=>e.level==='info'&&e.event==='request'))
+    // Logs never carry submitted secrets, session cookies or mailbox addresses.
+    for (const line of lines) assert.doesNotMatch(line,/a-wrong-password-value|ai4bd=[a-f0-9]{64}|staff-hosted@example\.test/)
+  } finally {
+    Object.assign(console,original)
+  }
 })
 test('Vercel Postgres aliases work and invalid configuration never enables local fallback',()=>{
   for (const [url,expected] of [['postgresql://sample:fake@db.example.test/app',true],['bad-url',false]]) {

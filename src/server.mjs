@@ -11,9 +11,15 @@ import {
   canMail,
   practice,
   write,
+  log,
+  schemaVersion,
+  configurationProblems,
 } from './db.mjs'
 import { requiresClaim } from './identity.mjs'
 import { catalog, roleFor, base } from './catalog.mjs'
+import { assistantEnabled } from './assistant.mjs'
+import { release } from './release.mjs'
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
 import { shelf, pathFor } from './course-ui.mjs'
 import { publicView, knownPaths } from './public.mjs'
 import { portal } from './portal.mjs'
@@ -143,7 +149,22 @@ async function payload(req) {
     )
   return value
 }
-export default async function handler(req, res) {
+// Compare a presented secret with the configured one without leaking timing.
+export function secretMatches(presented, configured) {
+  if (typeof presented !== 'string' || !configured) return false
+  const digest = (v) => createHash('sha256').update(v).digest()
+  return timingSafeEqual(digest(presented), digest(configured))
+}
+// Paths are logged as route shapes: identifiers that could be private or
+// act as credentials (certificate codes) never reach the log stream.
+export function routeLabel(path) {
+  return path.replace(
+    /^\/(verify|workspace|student|teaching|business|apply|projects|events)\/[^/]+/,
+    (_, prefix) => '/' + prefix + '/:id',
+  )
+}
+let lastReadinessLog = 0
+async function route(req, res, requestId) {
   secure(res)
   const send = (code, data, type = 'text/html') => {
     res.statusCode = code
@@ -152,7 +173,9 @@ export default async function handler(req, res) {
   }
   const json = (code, value) =>
     send(code, JSON.stringify(value), 'application/json')
-  let c = null
+  let c = null,
+    actionName = '',
+    routePath = ''
   try {
     const u = new URL(req.url, 'http://localhost')
     if (u.pathname === '/api/site' && u.searchParams.has('__route'))
@@ -166,6 +189,7 @@ export default async function handler(req, res) {
     const bn = /^\/bn(?:\/|$)/.test(u.pathname)
     const path =
       (bn ? u.pathname.slice(3) : u.pathname).replace(/\/+$/, '') || '/'
+    routePath = path
     const l = (a, b) => (bn ? b : a)
     if (req.method === 'POST')
       check(path === '/actions', 'Unknown action.', 404)
@@ -188,28 +212,57 @@ export default async function handler(req, res) {
           : 'User-agent: *\nDisallow: /\n',
         'text/plain',
       )
+    // Liveness answers without touching storage: it only proves the process runs.
+    if (path === '/health/live')
+      return json(200, { ok: true, release: release.sha ? release.sha.slice(0, 7) : null })
     // Readiness is independent of demo state. No identities, endpoints or keys.
     if (path === '/health/ready') {
-      let connected = false
+      let connected = false,
+        schema = 'missing'
       if (enabled) {
         try {
           const { read } = await database()
           await read.get('settings', 'site')
           connected = true
+          schema =
+            (await read.get('schema', 'version'))?.version === schemaVersion
+              ? 'current'
+              : 'outdated'
         } catch { /* an unavailable database must fail readiness */ }
       }
-      const ok = connected && canSign && !practice && !!cfg.admin && !!cfg.site
+      const missing = configurationProblems()
+      const ok =
+        connected && schema === 'current' && canSign && !practice && missing.length === 0
+      if (!ok && Date.now() - lastReadinessLog > 60000) {
+        lastReadinessLog = Date.now()
+        log('warn', 'readiness_failed', {
+          storage: connected,
+          schema,
+          missing: missing.join(','),
+        })
+      }
       return json(ok ? 200 : 503, {
         ok, storage: connected ? (practice ? 'local' : 'connected') : enabled ? 'unavailable' : 'missing',
         authentication: practice ? 'local' : canSign ? 'configured' : 'unavailable',
         passwordRecovery:canRecover?'configured':'unavailable',
         emailNotifications: canMail ? 'configured' : 'in-app',
+        // Reports configuration only. The provider endpoint and key never leave the server.
+        assistant: assistantEnabled ? 'configured' : 'disabled',
+        schema,
+        schemaVersion,
+        release: release.sha ? release.sha.slice(0, 7) : null,
+        version: release.version,
+        // Names of required settings that are absent or invalid; values are never included.
+        missing,
       })
     }
     const { read: db } = await database()
     if (path === '/api/cron') {
       check(
-        cfg.cron && req.headers.authorization === 'Bearer ' + cfg.cron,
+        cfg.cron && secretMatches(
+          req.headers.authorization?.replace(/^Bearer /, ''),
+          cfg.cron,
+        ),
         'Not authorised.',
         403,
       )
@@ -236,6 +289,8 @@ export default async function handler(req, res) {
     const onboarding=!!(user && acc.onboarding)
     if (req.method === 'POST') {
       const data = await payload(req)
+      // Only the action name is retained for access logs; never the payload.
+      actionName = /^[a-z.]{1,30}$/.test(data.action || '') ? data.action : ''
       if(onboarding)check(['details','logout','logoutAll'].includes(data.action),'Complete your profile first.',403)
       if (data.action === 'tour') return json(200, advanceTour(data,req,res,live))
       const output = await perform(data, {
@@ -291,6 +346,8 @@ export default async function handler(req, res) {
       cat,
       db,
       l,
+      // Hosted deployments without storage render static content; say so honestly.
+      storageUnavailable: live && !enabled,
       private:
         path.startsWith('/tour/') ||
         privatePaths.includes(path) ||
@@ -335,12 +392,16 @@ export default async function handler(req, res) {
   } catch (err) {
     const status = err instanceof HTTPError ? err.status : 500
     if (status === 500)
-      console.error(
-        'Request failed',
-        err.name,
-        err.code || '',
-        live ? '' : err.stack,
-      )
+      log('error', 'request_failed', {
+        requestId,
+        error: err.name,
+        code: err.code || '',
+        route: routeLabel(routePath),
+        ...(live ? {} : { stack: err.stack }),
+      })
+    // Authentication and authorization failures are monitored without recording identities.
+    if (status === 401 || status === 403)
+      log('warn', 'access_denied', { requestId, status, route: routeLabel(routePath), action: actionName, signedIn: !!c?.user })
     const message =
       status === 500
         ? 'We could not complete this request. Please try again later.'
@@ -353,5 +414,40 @@ export default async function handler(req, res) {
         c.user?button('/dashboard',c.l('Return to my dashboard','ড্যাশবোর্ডে ফিরুন')):button('/', 'Back to AI4BD'))),
     )
     return send(status, frame(c, { ...p, status }))
+  }
+}
+
+export default async function handler(req, res) {
+  const started = performance.now()
+  const vercelId = String(req.headers['x-vercel-id'] || '').split('::').pop()
+  const requestId = /^[A-Za-z0-9-]{8,80}$/.test(vercelId) ? vercelId : randomUUID()
+  res.setHeader('X-Request-Id', requestId)
+  let shape = ''
+  try {
+    const raw =
+      new URL(req.url, 'http://localhost').searchParams.get('__route') ||
+      req.url.split('?')[0]
+    shape = routeLabel('/' + raw.replace(/^\/+/, ''))
+  } catch { /* the router reports malformed URLs */ }
+  res.once('finish', () => {
+    const status = res.statusCode
+    log(status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info', 'request', {
+      requestId,
+      method: req.method,
+      route: shape,
+      status,
+      ms: Math.round(performance.now() - started),
+    })
+  })
+  try {
+    return await route(req, res, requestId)
+  } catch (error) {
+    // The router handles its own errors; this only guards the error path itself.
+    log('error', 'handler_crash', { requestId, error: error.name })
+    if (!res.headersSent) {
+      res.statusCode = 500
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+      res.end('We could not complete this request. Please try again later.')
+    } else res.end()
   }
 }

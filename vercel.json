@@ -7,6 +7,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": { "api/site.js": { "maxDuration": 30 } },
+  "crons": [{ "path": "/api/cron", "schedule": "0 3 * * *" }],
   "rewrites": [
     { "source": "/", "destination": "/api/site?__route=/" },
     { "source": "/:__route+", "destination": "/api/site" }
