@@ -1,0 +1,2 @@
+{"tree":"/tmp/before-tree","views":0,"writes":200,"seconds":"0.50","perSecond":"401.8","viewP50":"-","viewP95":"-","viewMax":"-"}
+{"tree":"/home/z/projects/draft-26f80adc-9e40-4df9-bf10-f3ac17fee7d4/AI4BD","views":0,"writes":200,"seconds":"0.34","perSecond":"583.7","viewP50":"-","viewP95":"-","viewMax":"-"}

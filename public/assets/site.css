@@ -269,6 +269,12 @@ button:disabled {
   font-weight: 650;
   color: var(--accent);
   line-height: 1.4;
+  min-height: 24px;
+}
+.footbase a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
 }
 .arrowlink:hover,
 .textbutton:hover,
@@ -789,7 +795,9 @@ footer {
 }
 .footlinks a:not(.brand) {
   display: flex;
-  margin-top: 9px;
+  align-items: center;
+  min-height: 24px;
+  margin-top: 7px;
 }
 .footbase {
   font-size: 13px;
@@ -1579,10 +1587,10 @@ dd,
     margin-top: 4px;
   }
   .figurebar span {
-    font-size: 9px;
+    font-size: 12px;
   }
   .kicker {
-    font-size: 11px;
+    font-size: 12px;
   }
   .section.paths {
     padding-top: 38px;

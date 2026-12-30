@@ -1,0 +1,1202 @@
+{"base":"http://127.0.0.1:3100","results":[
+{"page":"/","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 1,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 84,
+  "load": 138,
+  "ttfb": 4
+}},
+{"page":"/programs/ai-ml","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 80,
+  "load": 55,
+  "ttfb": 6
+}},
+{"page":"/programs/compare","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 3,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 52,
+  "load": 44,
+  "ttfb": 7
+}},
+{"page":"/apply","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 36,
+  "load": 46,
+  "ttfb": 4
+}},
+{"page":"/learn","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 68,
+  "load": 43,
+  "ttfb": 4
+}},
+{"page":"/learn/bangla-ai-simulator","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 56,
+  "load": 50,
+  "ttfb": 4
+}},
+{"page":"/events","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 64,
+  "load": 55,
+  "ttfb": 3
+}},
+{"page":"/stories","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 92,
+  "load": 61,
+  "ttfb": 5
+}},
+{"page":"/login","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 52,
+  "load": 65,
+  "ttfb": 4
+}},
+{"page":"/signup","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 4,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 48,
+  "load": 63,
+  "ttfb": 4
+}},
+{"page":"/portals","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 36,
+  "load": 43,
+  "ttfb": 3
+}},
+{"page":"/admin","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 72,
+  "load": 50,
+  "ttfb": 4
+}},
+{"page":"/research","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 100,
+  "load": 50,
+  "ttfb": 4
+}},
+{"page":"/search","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 76,
+  "load": 66,
+  "ttfb": 4
+}},
+{"page":"/bn/","viewport":360,"errors":0,"geometry":"{\"width\":360,\"scrollWidth\":360,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "bn",
+  "smallTargets": 0,
+  "textUnder12px": 1,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 72,
+  "load": 129,
+  "ttfb": 4
+}},
+{"page":"/","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 1,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 140,
+  "load": 120,
+  "ttfb": 3
+}},
+{"page":"/programs/ai-ml","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 60,
+  "load": 52,
+  "ttfb": 5
+}},
+{"page":"/programs/compare","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 3,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 48,
+  "load": 41,
+  "ttfb": 4
+}},
+{"page":"/apply","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 60,
+  "load": 34,
+  "ttfb": 6
+}},
+{"page":"/learn","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 60,
+  "load": 45,
+  "ttfb": 4
+}},
+{"page":"/learn/bangla-ai-simulator","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 60,
+  "load": 41,
+  "ttfb": 5
+}},
+{"page":"/events","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 52,
+  "load": 46,
+  "ttfb": 4
+}},
+{"page":"/stories","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 92,
+  "load": 65,
+  "ttfb": 5
+}},
+{"page":"/login","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 64,
+  "load": 67,
+  "ttfb": 5
+}},
+{"page":"/signup","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 4,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 64,
+  "load": 64,
+  "ttfb": 4
+}},
+{"page":"/portals","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 40,
+  "load": 46,
+  "ttfb": 4
+}},
+{"page":"/admin","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 60,
+  "load": 50,
+  "ttfb": 5
+}},
+{"page":"/research","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 116,
+  "load": 49,
+  "ttfb": 4
+}},
+{"page":"/search","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 76,
+  "load": 62,
+  "ttfb": 6
+}},
+{"page":"/bn/","viewport":390,"errors":0,"geometry":"{\"width\":390,\"scrollWidth\":390,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "bn",
+  "smallTargets": 0,
+  "textUnder12px": 1,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 76,
+  "load": 133,
+  "ttfb": 4
+}},
+{"page":"/","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 1,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 164,
+  "load": 175,
+  "ttfb": 4
+}},
+{"page":"/programs/ai-ml","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 72,
+  "load": 42,
+  "ttfb": 5
+}},
+{"page":"/programs/compare","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 3,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 68,
+  "load": 41,
+  "ttfb": 4
+}},
+{"page":"/apply","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 52,
+  "load": 45,
+  "ttfb": 5
+}},
+{"page":"/learn","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 72,
+  "load": 43,
+  "ttfb": 3
+}},
+{"page":"/learn/bangla-ai-simulator","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 52,
+  "load": 46,
+  "ttfb": 4
+}},
+{"page":"/events","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 48,
+  "load": 46,
+  "ttfb": 4
+}},
+{"page":"/stories","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 72,
+  "load": 84,
+  "ttfb": 7
+}},
+{"page":"/login","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 40,
+  "load": 46,
+  "ttfb": 5
+}},
+{"page":"/signup","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 4,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 56,
+  "load": 76,
+  "ttfb": 4
+}},
+{"page":"/portals","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 68,
+  "load": 35,
+  "ttfb": 4
+}},
+{"page":"/admin","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 60,
+  "load": 54,
+  "ttfb": 4
+}},
+{"page":"/research","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 100,
+  "load": 80,
+  "ttfb": 4
+}},
+{"page":"/search","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 76,
+  "load": 44,
+  "ttfb": 4
+}},
+{"page":"/bn/","viewport":768,"errors":0,"geometry":"{\"width\":768,\"scrollWidth\":768,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "bn",
+  "smallTargets": 0,
+  "textUnder12px": 1,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 64,
+  "load": 148,
+  "ttfb": 3
+}},
+{"page":"/","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 1,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 248,
+  "load": 188,
+  "ttfb": 4
+}},
+{"page":"/programs/ai-ml","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 88,
+  "load": 56,
+  "ttfb": 6
+}},
+{"page":"/programs/compare","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 3,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 56,
+  "load": 50,
+  "ttfb": 4
+}},
+{"page":"/apply","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 68,
+  "load": 36,
+  "ttfb": 4
+}},
+{"page":"/learn","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 96,
+  "load": 42,
+  "ttfb": 4
+}},
+{"page":"/learn/bangla-ai-simulator","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 52,
+  "load": 45,
+  "ttfb": 4
+}},
+{"page":"/events","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 76,
+  "load": 49,
+  "ttfb": 4
+}},
+{"page":"/stories","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 80,
+  "load": 42,
+  "ttfb": 3
+}},
+{"page":"/login","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 80,
+  "load": 49,
+  "ttfb": 4
+}},
+{"page":"/signup","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 4,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 60,
+  "load": 63,
+  "ttfb": 4
+}},
+{"page":"/portals","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 56,
+  "load": 37,
+  "ttfb": 3
+}},
+{"page":"/admin","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 52,
+  "load": 47,
+  "ttfb": 3
+}},
+{"page":"/research","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 104,
+  "load": 61,
+  "ttfb": 5
+}},
+{"page":"/search","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 76,
+  "load": 60,
+  "ttfb": 5
+}},
+{"page":"/bn/","viewport":1024,"errors":0,"geometry":"{\"width\":1024,\"scrollWidth\":1024,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "bn",
+  "smallTargets": 0,
+  "textUnder12px": 1,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 196,
+  "load": 146,
+  "ttfb": 6
+}},
+{"page":"/","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 1,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 192,
+  "load": 143,
+  "ttfb": 4
+}},
+{"page":"/programs/ai-ml","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 76,
+  "load": 61,
+  "ttfb": 4
+}},
+{"page":"/programs/compare","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 3,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 72,
+  "load": 33,
+  "ttfb": 5
+}},
+{"page":"/apply","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 52,
+  "load": 46,
+  "ttfb": 6
+}},
+{"page":"/learn","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 76,
+  "load": 65,
+  "ttfb": 4
+}},
+{"page":"/learn/bangla-ai-simulator","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 56,
+  "load": 59,
+  "ttfb": 3
+}},
+{"page":"/events","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 80,
+  "load": 56,
+  "ttfb": 5
+}},
+{"page":"/stories","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 88,
+  "load": 48,
+  "ttfb": 4
+}},
+{"page":"/login","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 84,
+  "load": 44,
+  "ttfb": 3
+}},
+{"page":"/signup","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 4,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 112,
+  "load": 76,
+  "ttfb": 4
+}},
+{"page":"/portals","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 76,
+  "load": 37,
+  "ttfb": 9
+}},
+{"page":"/admin","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 56,
+  "load": 69,
+  "ttfb": 3
+}},
+{"page":"/research","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 100,
+  "load": 41,
+  "ttfb": 3
+}},
+{"page":"/search","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "en-GB",
+  "smallTargets": 0,
+  "textUnder12px": 0,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 76,
+  "load": 36,
+  "ttfb": 5
+}},
+{"page":"/bn/","viewport":1440,"errors":0,"geometry":"{\"width\":1440,\"scrollWidth\":1440,\"overflow\":false}","a11y":{
+  "duplicateIds": 0,
+  "emptyLinks": 0,
+  "h1": 1,
+  "imagesWithoutAlt": 0,
+  "lang": "bn",
+  "smallTargets": 0,
+  "textUnder12px": 1,
+  "unlabelledInputs": 0,
+  "unnamedControls": 0
+},"vitals":{
+  "cls": 0,
+  "lcp": 168,
+  "load": 79,
+  "ttfb": 3
+}}
+]}
