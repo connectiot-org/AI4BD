@@ -17,7 +17,7 @@ import {
 } from './db.mjs'
 import { requiresClaim } from './identity.mjs'
 import { catalog, roleFor, base } from './catalog.mjs'
-import { assistantEnabled } from './assistant.mjs'
+import { assistantState } from './assistant.mjs'
 import { release } from './release.mjs'
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
 import { shelf, pathFor } from './course-ui.mjs'
@@ -250,7 +250,7 @@ async function route(req, res, requestId) {
         passwordRecovery:canRecover?'configured':'unavailable',
         emailNotifications: canMail ? 'configured' : 'in-app',
         // Reports configuration only. The provider endpoint and key never leave the server.
-        assistant: assistantEnabled ? 'configured' : 'disabled',
+        assistant: assistantState(),
         schema,
         schemaVersion,
         release: release.sha ? release.sha.slice(0, 7) : null,

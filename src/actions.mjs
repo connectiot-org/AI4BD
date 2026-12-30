@@ -117,7 +117,7 @@ export async function perform(d, c) {
   if (['register','password','changePassword','code','verify'].includes(action))
     return authenticate(d,c,quota,mail)
   if (action==='assist.lesson'||action==='assist.draft')
-    return assist(d,{user,val,quota})
+    return assist(d,{user,val,quota,count:(event)=>c.db?.count(event)})
   if (action === 'logoutAll') {
     check(user, 'Sign in to continue.', 401)
     await write(async db => {
