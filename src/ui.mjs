@@ -13,10 +13,27 @@ export const icon = (name, w = 20) =>
   `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${icons[name] || ''}</svg>`
 export const image = (id, alt = '', lazy = true) =>
   `<img src="/assets/images/${esc(id)}.jpg" alt="${esc(alt)}" ${lazy ? 'loading="lazy"' : 'fetchpriority="high"'}>`
-export const button = (href, label, style = '', i = 'arrow-up-right') =>
-  `<a class="btn ${style}" href="${esc(href)}">${esc(label)}${i ? icon(i, 18) : ''}</a>`
-export const link = (href, label) =>
-  `<a class="arrowlink" href="${esc(href)}">${esc(label)} ${icon('arrow-right', 18)}</a>`
+// Stored URLs are validated when saved; this render-time check is the backstop
+// for records written by other tools or restored from old revisions. Anything
+// that is not HTTPS, site-relative, a fragment or a mail link becomes inert.
+export const safeUrl = (href) => {
+  const value = String(href ?? '').trim()
+  return /^(https:\/\/[^\s/]+|\/(?!\/)|#[\w-]*$|mailto:)/i.test(value) && !/[\s"']/.test(value)
+    ? value
+    : ''
+}
+export const button = (href, label, style = '', i = 'arrow-up-right') => {
+  const url = safeUrl(href)
+  return url
+    ? `<a class="btn ${style}" href="${esc(url)}">${esc(label)}${i ? icon(i, 18) : ''}</a>`
+    : `<span class="btn ${style}">${esc(label)}</span>`
+}
+export const link = (href, label) => {
+  const url = safeUrl(href)
+  return url
+    ? `<a class="arrowlink" href="${esc(url)}">${esc(label)} ${icon('arrow-right', 18)}</a>`
+    : `<span class="arrowlink">${esc(label)}</span>`
+}
 export const kicker = (text) => `<span class="kicker">${esc(text)}</span>`
 export const intro = (t, title, summary = '', action = '', img = '') =>
   `<section class="intro ${img ? 'visual' : ''}"><div class="wrap split"><div>${kicker(t)}<h1>${esc(title)}</h1><p>${esc(summary)}</p>${action ? '<div class="buttons">' + action + '</div>' : ''}</div>${img ? '<figure>' + image(img, '', false) + '</figure>' : ''}</div></section>`
@@ -272,5 +289,5 @@ export function frame(c, p) {
       p.title +
         ` — AI4BD Accelerate and ${labName}. AI education and research for Bangladesh.`,
   )
-  return `<!doctype html><html lang="${bn ? 'bn' : 'en-GB'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(p.title)} | AI4BD</title><meta name="description" content="${description}"><meta name="robots" content="${index ? 'index,follow' : 'noindex,nofollow'}"><meta name="theme-color" content="#801323"><meta property="og:title" content="${esc(p.title)} | AI4BD"><meta property="og:description" content="${description}">${cfg.site && !c.private ? `<link rel="canonical" href="${canonical}"><link rel="alternate" hreflang="en" href="${esc(cfg.site + path)}"><link rel="alternate" hreflang="bn" href="${esc(cfg.site + '/bn' + path)}"><meta property="og:image" content="${esc(cfg.site)}/assets/images/${path.startsWith('/research') ? 'lab' : 'seminar'}.jpg">` : ''}<link rel="icon" href="/assets/images/favicon.svg"><link rel="stylesheet" href="/assets/site.css">${path.startsWith('/learn')||path==='/programs/ai-marketing'||c.private?'<link rel="stylesheet" href="/assets/courses.css">':''}<script defer src="/assets/client.js"></script>${c.private ? '<link rel="stylesheet" href="/assets/portal.css"><script defer src="/assets/portal.js"></script>' : ""}${path === '/' ? '<script defer src="/assets/field.js"></script>' : ''}${path === '/learn/bangla-ai-simulator' ? '<script defer src="/assets/simulator.js"></script>' : ''}</head><body class="${path.startsWith('/research') ? 'lab' : ''}"><a class="skip" href="#main">Skip to content</a>${bn ? body.replace(/(?<!data-language )(href|action)="\/(?!assets\/|bn\/|\/|actions)/g, '$1="/bn/') : body}<noscript>Enable JavaScript to use forms and interactive controls.</noscript></body></html>`
+  return `<!doctype html><html lang="${bn ? 'bn' : 'en-GB'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(p.title)} | AI4BD</title><meta name="description" content="${description}"><meta name="robots" content="${index ? 'index,follow' : 'noindex,nofollow'}"><meta name="theme-color" content="#801323"><meta property="og:title" content="${esc(p.title)} | AI4BD"><meta property="og:description" content="${description}">${cfg.site && !c.private && !p.status ? `<link rel="canonical" href="${canonical}"><link rel="alternate" hreflang="en" href="${esc(cfg.site + path)}"><link rel="alternate" hreflang="bn" href="${esc(cfg.site + '/bn' + path)}"><meta property="og:image" content="${esc(cfg.site)}/assets/images/${path.startsWith('/research') ? 'lab' : 'seminar'}.jpg">` : ''}<link rel="icon" href="/assets/images/favicon.svg"><link rel="stylesheet" href="/assets/site.css">${path.startsWith('/learn')||path==='/programs/ai-marketing'||c.private?'<link rel="stylesheet" href="/assets/courses.css">':''}<script defer src="/assets/client.js"></script>${c.private ? '<link rel="stylesheet" href="/assets/portal.css"><script defer src="/assets/portal.js"></script>' : ""}${path === '/' ? '<script defer src="/assets/field.js"></script>' : ''}${path === '/learn/bangla-ai-simulator' ? '<script defer src="/assets/simulator.js"></script>' : ''}</head><body class="${path.startsWith('/research') ? 'lab' : ''}"><a class="skip" href="#main">Skip to content</a>${bn ? body.replace(/(?<!data-language )(href|action)="\/(?!assets\/|bn\/|\/|actions)/g, '$1="/bn/') : body}<noscript>Enable JavaScript to use forms and interactive controls.</noscript></body></html>`
 }

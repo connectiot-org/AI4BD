@@ -502,7 +502,7 @@ async function collection(c, type, part) {
     return page(
       a.title,
       intro(
-        label + '  /  ' + a.tag,
+        a.tag ? label + '  /  ' + a.tag : label,
         a.title,
         a.summary,
         link(path, 'All ' + label.toLowerCase()),
