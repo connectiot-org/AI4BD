@@ -389,7 +389,12 @@ async function route(req, res, requestId) {
           : path.startsWith('/projects/')
             ? 'project_view'
             : ''
-      if (event) await write((tx) => tx.count(event)).catch(() => {})
+      // Counters are single atomic statements outside the global write lock, so
+      // anonymous page views never queue behind applications or enrolments.
+      if (event)
+        await db.count(event).catch((error) =>
+          log('warn', 'counter_failed', { counter: event, error: error.name }),
+        )
     }
     await memberShell(c,p)
     return send(p.status || 200, frame(c, p))

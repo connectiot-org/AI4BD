@@ -90,6 +90,11 @@ async function quota(db, key, max, window) {
   check(s.count < max, 'Too many attempts. Please try later.', 429)
   await db.set('quota', id, { ...s, count: s.count + 1 })
 }
+// Memoise a promise so several branches in one request share one catalog load.
+const lazy = (load) => {
+  let pending
+  return () => (pending ||= Promise.resolve().then(load))
+}
 export async function perform(d, c) {
   check(
     enabled,
@@ -217,7 +222,8 @@ export async function perform(d, c) {
     function permit(...rs) {
       check(allowed(role, ...rs), 'This action is restricted.', 403)
     }
-    const cat = await catalog(db, true)
+    // The catalog is ~3 MB of content rows; load it only for the actions that need it.
+    const loadCatalog = lazy(() => catalog(db, true))
     const getApp = async () => {
       const a = await db.get('application', val('id'))
       check(a, 'Application not found.', 404)
@@ -225,7 +231,7 @@ export async function perform(d, c) {
     }
     const log = (event, id) => db.log(user, event, id)
     if (typeof action === 'string' && action.startsWith('lms.'))
-      return learningAction(d,{db,user,role,cat,val,opt,mail,num,choice,url,log,quota,requireVerified})
+      return learningAction(d,{db,user,role,loadCatalog,val,opt,mail,num,choice,url,log,quota,requireVerified})
     if (action === 'readNotice') {
       const message = await db.get('mail', val('id'))
       check(message?.owner === user, 'Message not found.', 404)
@@ -272,6 +278,7 @@ export async function perform(d, c) {
       return saved('Your profile preferences are saved.')
     }
     if (action === 'apply') {
+      const cat = await loadCatalog()
       const cohort = cat.cohorts.find((x) => x.id === d.cohort)
       check(
         cohort?.state === 'Open',
@@ -377,13 +384,14 @@ export async function perform(d, c) {
       })
       await log(status, a.reference)
       if (status === 'accepted') {
-        const e = await admit(db,cat,a)
+        const e = await admit(db,await loadCatalog(),a)
         return {...go('/dashboard'),mail:await notice(db,user,'Offer accepted',
           'Your project workspace is ready.',e?'/student/'+e.id:'/workspace/'+a.reference)}
       }
       return go('/dashboard')
     }
     if (action === 'rsvp') {
+      const cat = await loadCatalog()
       const item = cat.items.find(
           (x) => x.type === 'events' && x.id === d.id && x.published,
         ),
@@ -397,18 +405,16 @@ export async function perform(d, c) {
         'Registration closed.',
         409,
       )
-      const bookings = await db.list('booking')
-      if (bookings.some((x) => x.id === key)) return go('/dashboard')
+      if (await db.get('booking', key)) return go('/dashboard')
+      const mine = await db.list('booking', user)
       check(
-        !bookings.some((x) => x.owner === user && x.date === item.date),
+        !mine.some((x) => x.date === item.date),
         'Another booking overlaps this session.',
         409,
       )
-      check(
-        bookings.filter((x) => x.event === d.id).length < item.capacity,
-        'This session is full.',
-        409,
-      )
+      // Capacity counts every attendee of this event, not only this member.
+      const attending = await db.listBy('booking', 'event', d.id)
+      check(attending.length < item.capacity, 'This session is full.', 409)
       await db.set(
         'booking',
         key,
@@ -554,6 +560,7 @@ export async function perform(d, c) {
       const status = choice(d.status, transitions[a.status] || [])
       const offer = status === 'offered' ? choice(d.offer, a.preferences) : ''
       if (offer) {
+        const cat = await loadCatalog()
         const cohort = cat.cohorts.find((x) => x.id === a.cohort)
         const total = (await db.list('application')).filter(
           (x) =>
@@ -628,6 +635,7 @@ export async function perform(d, c) {
     const published = d.published === 'yes'
     if (action === 'cohort') {
       permit('director')
+      const cat = await loadCatalog()
       const id = slug(d.id),
         demo = id.startsWith('demo-')
       check(!demo || cfg.demo, 'Reserved intake name.')
@@ -685,6 +693,7 @@ export async function perform(d, c) {
       bnSummary: opt('bnSummary', 700),
     })
     if (action === 'track') {
+      const cat = await loadCatalog()
       const t = cat.tracks.find((t) => t.id === d.id)
       check(t, 'Track not found.', 404)
       await db.set('track', t.id, {
@@ -712,6 +721,7 @@ export async function perform(d, c) {
       return tab('content')
     }
     if (action === 'content') {
+      const cat = await loadCatalog()
       const type = choice(d.type, Object.keys(collections)),
         key = slug(d.slug),
         id = type + '/' + key
@@ -770,7 +780,7 @@ export async function perform(d, c) {
       )
         check(item.url, 'A public source is required.')
       if (type === 'events' && prev) {
-        const booked = (await db.list('booking')).filter((b) => b.event === id)
+        const booked = await db.listBy('booking', 'event', id)
         check(
           !booked.length ||
             (item.date === prev.date &&

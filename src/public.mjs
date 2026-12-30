@@ -484,9 +484,7 @@ async function collection(c, type, part) {
       past = Date.parse(a.date) <= Date.now()
     let end = resources(a, c)
     if (type === 'events') {
-      const registered = (await c.db.list('booking')).filter(
-        (b) => b.event === a.id,
-      )
+      const registered = await c.db.listBy('booking', 'event', a.id)
       const booked = c.user && registered.some((x) => x.owner === c.user)
       end = past
         ? note('Registration has ended.', 'clock')

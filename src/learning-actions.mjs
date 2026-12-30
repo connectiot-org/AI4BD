@@ -16,7 +16,7 @@ const privateEntry=async(db,id,user)=>{
 }
 const csvRows = text => text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
 export async function learningAction(d,ctx){
-  const {db,user,role,cat,val,opt,mail,num,choice,url,log,quota,requireVerified}=ctx
+  const {db,user,role,loadCatalog,val,opt,mail,num,choice,url,log,quota,requireVerified}=ctx
   const action=d.action.slice(4)
   const director=()=>requireManager(role)
   const team=()=>getOrg(db,val('org'),user)
@@ -49,6 +49,7 @@ export async function learningAction(d,ctx){
     else await quota(db,'new-course:'+user,8,86400000)
     let c
     if(pair){
+      const cat=await loadCatalog()
       const [id,track]=pair.split(':')
       const intake=cat.cohorts.find(x=>x.id===id)
       check(intake?.tracks.includes(track),'Choose a valid intake and track.')

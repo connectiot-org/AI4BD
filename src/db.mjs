@@ -159,6 +159,20 @@ function repository(run) {
         )
       ).map(unpack)
     },
+    async listBy(kind, key, value, limit = 100000) {
+      // Scoped read by a JSON field (indexed on kind, filtered in the database)
+      // instead of loading every record of a kind into memory.
+      if (!/^[a-z_]{1,40}$/.test(key)) throw new Error('Invalid field name')
+      const prop = cfg.url
+        ? `(body::jsonb ->> '${key}')`
+        : `json_extract(body,'$.${key}')`
+      return (
+        await run(
+          `SELECT * FROM ai4bd_records WHERE kind=? AND ${prop}=? ORDER BY changed DESC,id LIMIT ${Number(limit)}`,
+          [kind, String(value)],
+        )
+      ).map(unpack)
+    },
     async seatsUsed(cid) {
       const prop = key => cfg.url ? "(body::jsonb ->> '"+key+"')" : "json_extract(body,'$."+key+"')"
       const [r]=await run(`SELECT count(*) AS total FROM ai4bd_records WHERE kind='enrol'
@@ -197,10 +211,25 @@ function repository(run) {
       await run('DELETE FROM ai4bd_records WHERE kind=? AND id=?', [kind, id])
     },
     async count(event) {
+      // One atomic statement per increment: concurrent callers cannot lose
+      // counts and page views never need the global write lock.
+      if (!/^[a-z_]{1,40}$/.test(event)) throw new Error('Invalid counter name')
       const day = new Date().toISOString().slice(0, 10),
-        r = (await this.get('counts', day)) || {}
-      r[event] = (r[event] || 0) + 1
-      await this.set('counts', day, r)
+        initial = JSON.stringify({ [event]: 1 })
+      await (cfg.url
+        ? run(
+            `INSERT INTO ai4bd_records (kind,id,owner,body,changed) VALUES ('counts',?,'',?,?)
+             ON CONFLICT(kind,id) DO UPDATE SET body=(jsonb_set(ai4bd_records.body::jsonb,ARRAY[?::text],
+               to_jsonb(COALESCE((ai4bd_records.body::jsonb->>(?::text))::int,0)+1)))::text`,
+            [day, initial, Date.now(), event, event],
+          )
+        : run(
+            `INSERT INTO ai4bd_records (kind,id,owner,body,changed) VALUES ('counts',?,'',?,?)
+             ON CONFLICT(kind,id) DO UPDATE SET body=json_set(ai4bd_records.body,'$.'
+               ||?,COALESCE(json_extract(ai4bd_records.body,'$.'
+               ||?),0)+1)`,
+            [day, initial, Date.now(), event, event],
+          ))
     },
     async cleanup() {
       for (const [kind, period] of [
