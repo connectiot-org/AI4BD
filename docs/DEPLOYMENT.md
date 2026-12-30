@@ -1,63 +1,55 @@
 # Deployment and integration handbook
 
+This document describes the current application (version 3.0.0). The production status, blockers and release decision live in [production/RELEASE_REPORT.md](production/RELEASE_REPORT.md); operating procedures live in [production/RUNBOOK.md](production/RUNBOOK.md).
+
 ## Configuration contract
 
-All listed settings are public build-time configuration; the browser receives a subset. The build reads existing process variables (including Vercel settings) and optionally `.env.local`. Do not put passwords, provider API keys, private tokens, or database connection strings in these values or in the source. Use a separate server-side service for secrets. Copy `.env.example` to `.env.local` only if local overrides are necessary. `.env.local` is ignored by Git. Every change requires a rebuild/redeploy.
+Server-side settings are read from the environment at runtime (Vercel project environment variables, or `.env.local` for local work). Nothing below is public build-time configuration: the browser never receives these values, and the public readiness endpoint reports only variable *names* that are missing, never values.
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `AI4BD_CONTACT_EMAIL` | `info@ai4bd.org` | Published contact and draft recipient (verify ownership). |
-| `AI4BD_APPLICATION_URL` | Existing shared Google Form | Public HTTPS application URL. |
-| `AI4BD_PARTNERSHIP_ENDPOINT` | Empty | Optional HTTPS JSON POST endpoint. |
-| `AI4BD_NEWSLETTER_ENDPOINT` | Empty | Optional HTTPS JSON POST endpoint. |
-| `AI4BD_CHECKOUT_ENDPOINT` | Empty | Optional HTTPS checkout-session creation endpoint. |
-| `AI4BD_CHECKOUT_ORIGINS` | Empty | Comma-separated approved HTTPS payment origins, e.g. `https://checkout.example.com`; required when checkout is enabled. |
-| `AI4BD_SITE_URL` | Empty | Approved HTTPS origin for canonical links and sitemap (e.g. `https://ai4bd.net`). |
-| `AI4BD_ENABLE_INDEXING` | `false` | Set `true` only on the approved production environment, with site URL. Vercel preview builds remain noindex. |
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Production and preview | PostgreSQL connection string (Neon). Vercel aliases `POSTGRES_URL`, `DATABASE_URL_UNPOULED` and `POSTGRES_URL_NON_POOLING` are accepted. An empty or missing value disables storage; a hosted site then renders static content with a notice instead of empty lists. |
+| `ADMIN_EMAIL` | Production | The account that may grant roles and open intakes. Bootstrap only an address you control. |
+| `AI4BD_SITE_URL` | Production and preview | Public HTTPS origin of the deployment, used for same-origin checks, canonical links and the deployment identity check. |
+| `CRON_SECRET` | Production | Bearer secret for `GET /api/cron` (daily reminders and cleanup), compared in constant time. |
+| `RESEND_API_KEY` + `MAIL_FROM` | One email route | Resend delivery for sign-in, recovery and verification codes. Both must be set together. |
+| `NEON_AUTH_BASE_URL` | Alternative email route | Neon Auth OTP delivery instead of Resend. |
+| `AI4BD_CONTACT_EMAIL` | Optional | Published contact address (default `info@ai4bd.org`). |
+| `AI4BD_ENABLE_INDEXING` | Optional | `true` only on the approved production environment after explicit approval. Preview deployments stay `noindex`. |
+| `AI4BD_AI_ENDPOINT` / `AI4BD_AI_MODEL` / `AI4BD_AI_KEY` | Optional | Server-side lesson assistant; all three or none. A partial configuration is reported as `misconfigured` by readiness. |
+| `AI4BD_AI_DAILY_LIMIT` | Optional | Site-wide assistant requests per day (default 300). |
+| `AI4BD_DONATION_URL` | Optional | HTTPS donation link. |
+| `DEMO_DATA`, `DB_FILE`, `PORT` | Local only | Local practice mode with SQLite. Never set on Vercel. |
 
-The build validates URLs and the contact email, rejects checkout without an origin allowlist, and emits only the named public settings. The preview is crawler-disallowed and noindex; it is not password-protected by those settings. Set Vercel Deployment Protection appropriate to the audience.
+Copy `.env.example` for the full list. `.env.local` is ignored by Git and must never be committed; `npm run scan:secrets` checks tracked files before every release.
+
+## Readiness and identity
+
+- `GET /health/live` — liveness. Returns `{"ok":true,"release":"<7-character commit or null>"}` and no configuration. Needs no database.
+- `GET /health/ready` — readiness. `200` only when storage is connected, the schema is current, sign-in is possible, the site is not in local practice mode and every required setting is present. Otherwise `503` with the names of the missing settings (`missing`), the schema state (`schema`, `schemaVersion`) and the release (`release`, `version`).
+- `npm run check:live -- --url https://<deployment> --sha <commit>` compares the deployment's release with the expected commit, probes both endpoints and exits non-zero when the site is not ready, is the wrong deployment or is unreachable.
 
 ## Vercel settings
 
 | Setting | Value |
-|---|---|
-| Git repository | `Sakhawathossen04/AI4BD` |
-| Production branch | `main` |
+| --- | --- |
+| Git repository | `connectiot-org/AI4BD` |
+| Production branch | `main` (changes are merged from `release/production-hardening` after review) |
 | Root directory | `./` |
 | Framework preset | Other |
-| Node.js | 22.x |
+| Node.js | 24.x (declared in `engines`; the project setting should match) |
 | Install command | `npm ci --no-audit --no-fund` |
 | Build command | `npm run build` |
 | Output directory | `dist` |
-| Environment variables | None for default preview |
+| Function region | `lhr1` — choose the database region to match (see RUNBOOK) |
+| Cron | `0 3 * * *` → `/api/cron`, defined in `vercel.json` |
 
-Do not select Next.js or Vite. This is a static multi-page architecture. No serverless function is required for the default UI. Deploy a different branch to generate a review deployment without changing the approved main branch. The Vercel dashboard supplies the actual URLs; no URL is hardcoded in this package. See https://vercel.com/docs/project-configuration/vercel-json for configuration properties.
+## Environments
 
-## External services (not included)
+- **Production**: all required variables set; indexing only after approval.
+- **Preview**: `DATABASE_URL`, `AI4BD_SITE_URL` (the preview URL or the production origin) and an email route; `AI4BD_ENABLE_INDEXING` is ignored (always `noindex`).
+- **Local**: `npm run dev` or `npm run preview` starts the site with SQLite in `.data/` and practice accounts. Practice mode shows local verification codes instead of sending email. It is never used on Vercel.
 
-Configured endpoints receive `Content-Type: application/json`, no cookies, and a request timeout of 12 seconds. The front end only confirms success after receiving an HTTP success status and JSON `ok: true`. Failures display an error. No live endpoint calls occur in the default configuration.
+## Continuous integration
 
-| Service | Request fields | Successful response |
-|---|---|---|
-| Newsletter | `email` | `{ "ok": true }` after acceptance |
-| Partnership | `name`, `email`, `organization`, `role`, `track`, `message` | `{ "ok": true }` after acceptance |
-| Donation | `name`, `email`, numeric `amount`, `currency: "USD"` | `{ "ok": true, "checkoutUrl": "https://approved-provider/..." }` |
-
-Backend requirements: server-side input validation, consent, anti-spam and rate limits, exact allowed CORS origins, secrets stored server-side, no PII in URL/query/logs, provider error handling, retention/deletion policy. Checkout must use a verified provider-hosted payment page. The browser rejects HTTPS checkout redirects outside configured origins. A checkout redirect is never evidence of payment; confirm with signed provider webhooks. Do not connect production services until these are implemented and the privacy/terms notices are approved.
-
-## Release checklist
-
-- [ ] Confirm GitHub visibility and review documentation (including source claims) before making the repository public.
-- [ ] Verify AI4BD ownership of contact email and Google Form; confirm dates, eligibility, tracks and benefits.
-- [ ] Approve logo, copy, illustrations, partner names, testimonials, registration and sponsorship claims.
-- [ ] Review data handling and website terms; configure real providers only after legal/operational approval.
-- [ ] Run `npm ci`, `npm test`, and optional browser smoke tests.
-- [ ] Deploy to Vercel, inspect logs, check desktop/mobile and actual internal navigation, form behavior and deployment headers.
-- [ ] Verify the assigned URL opens for the manager, including in a private/incognito browser if intended to be public.
-- [ ] Keep original live site unchanged until sign-off; back up its hosting/DNS and establish a rollback plan.
-- [ ] Once approved, set production site URL and indexing; attach the domain through Vercel and test HTTPS and redirects. Preserve old page filenames.
-- [ ] Monitor provider logs and error rates after release. Sponsor dashboard needs separate authenticated implementation.
-
-## Rollback
-
-Use Vercel's deployment history to restore a known-good approved deployment and revert the corresponding Git commit as appropriate. Do not force-push history. Keep the previous hosting/DNS configuration until the new production deployment is verified. Check any provider-specific rollback and data migrations independently.
+`.github/workflows/ci.yml` runs on every push and pull request: `npm ci`, `npm run build`, `npm test` (SQLite), `npm run test:pg` (PostgreSQL 17 service), `npm run scan:secrets` and `npm audit --audit-level=high`. On pushes to `main`, with `vars.AI4BD_SITE_URL` configured, it also runs `check:live` against the production deployment.

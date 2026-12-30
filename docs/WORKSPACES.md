@@ -1,10 +1,10 @@
 # AI4BD workspace registrations
 
-Use [Create an account](https://ai4bd.vercel.app/signup) to register. A direct visit starts with no selection. A visitor who has already picked a workspace on the sign-in screen can keep or change that choice. Both the form and the server require exactly one supported value.
+Use [Create an account](/signup) to register. A direct visit starts with no selection. A visitor who has already picked a workspace on the sign-in screen can keep or change that choice. Both the form and the server require exactly one supported value.
 
 ## Viewing registrations
 
-Sign in as the configured administrator and open [Staff workspace → Workspace accounts](https://ai4bd.vercel.app/admin?tab=workspaces). All four totals are visible at once. Select any total to filter, or choose All accounts to reset. Search by name, username or email. Each page shows up to 25 accounts with the most recent registrations first. Totals include inferred records and stay independent of search.
+Sign in as the configured administrator and open [Staff workspace → Workspace accounts](/admin?tab=workspaces). All four totals are visible at once. Select any total to filter, or choose All accounts to reset. Search by name, username or email. Each page shows up to 25 accounts with the most recent registrations first. Totals include inferred records and stay independent of search.
 
 | Registration | Submitted value | PostgreSQL storage | Assignment |
 |---|---|---|---|
