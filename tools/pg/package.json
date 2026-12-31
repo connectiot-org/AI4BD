@@ -1,0 +1,17 @@
+{
+  "name": "ai4bd-pg-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional local-only PostgreSQL for integration tests, profiling and benchmarks. Not used by CI or the application.",
+  "type": "module",
+  "scripts": {
+    "start": "node start.mjs",
+    "reset": "node reset.mjs",
+    "profile": "node profile.mjs",
+    "bench": "node bench-views.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "embedded-postgres": "^19.0.0-beta.20"
+  }
+}

@@ -2,7 +2,7 @@
 // tracked or new file contains something that looks like a live credential.
 // Findings print the rule and location, never the matched value.
 import { execFileSync } from 'node:child_process'
-import { readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { extname } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -35,11 +35,28 @@ export function scanText(text) {
   }
   return hits
 }
+// Git metadata lists exactly what would be committed. Outside a checkout
+// (a ZIP download, an exported tree) scan the working tree instead of crashing.
 export function listFiles(cwd = process.cwd()) {
-  const run = (args) => execFileSync('git', args, { cwd, encoding: 'utf8' })
-  const tracked = run(['ls-files']).split('\n')
-  const untracked = run(['ls-files', '--others', '--exclude-standard']).split('\n')
-  return [...new Set([...tracked, ...untracked])].filter(Boolean)
+  const run = (args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  try {
+    const tracked = run(['ls-files']).split('\n')
+    const untracked = run(['ls-files', '--others', '--exclude-standard']).split('\n')
+    return [...new Set([...tracked, ...untracked])].filter(Boolean)
+  } catch (error) {
+    if (!/not a git repository/.test(String(error.stderr))) throw error
+    return walk(cwd, '')
+  }
+}
+function walk(root, relative) {
+  const out = []
+  for (const entry of readdirSync(new URL(relative || '.', pathToFileURL(root + '/')), { withFileTypes: true })) {
+    const file = relative + entry.name
+    if (skipDirs.test(file + '/') || file === '.git') continue
+    if (entry.isDirectory()) out.push(...walk(root, file + '/'))
+    else if (entry.isFile()) out.push(file)
+  }
+  return out
 }
 export function scanRepository(cwd = process.cwd()) {
   const findings = []
