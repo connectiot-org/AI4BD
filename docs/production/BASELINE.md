@@ -4,7 +4,7 @@
 | --- | --- |
 | Repository | https://github.com/connectiot-org/AI4BD |
 | Audited commit | `c11d9c75b1b70fc88f813e0d957dd55c4639f0fc` (30 December 2026) |
-| Working branch | `release/production-hardening` (7 commits on top of the audited commit) |
+| Working branch | `release/production-hardening` on top of the audited commit — [pull request #1](https://github.com/connectiot-org/AI4BD/pull/1) |
 | Application | Node.js 24 server-rendered site, version 3.0.0, single runtime dependency `postgres@3.4.7` |
 | Hosting | Vercel serverless function `api/site.js`, Fluid compute, region `lhr1`, output directory `dist` |
 | Current deployment | https://ai4bd-gamma.vercel.app/ — project `ai4bd` (prj_Xjo6MNGDMiYRDO8dWBj7dXmlw9wM), team `coonectiot`, built from `c11d9c7` |

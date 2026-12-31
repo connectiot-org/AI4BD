@@ -54,6 +54,14 @@ test('Deployment checker rejects a different release and a retired origin',async
   }
   const unreachable=await checkSite(async()=>{throw new TypeError('fetch failed')},{url:'https://ai4bd-gamma.vercel.app'})
   assert.equal(unreachable.verdict,'error')
+  // A preview behind Vercel Authentication answers with a login redirect: reported precisely, never as ready.
+  const protectedSite=async()=>new Response(null,{status:302,headers:{location:'https://vercel.com/sso-api?url=https%3A%2F%2Fai4bd.vercel.app%2F&nonce=abc'}})
+  const guarded=await checkSite(protectedSite,{url:'https://ai4bd-git-main-team.vercel.app',sha:'c11d9c7'})
+  assert.equal(guarded.verdict,'error')
+  assert.match(guarded.problems[0],/Vercel Authentication/)
+  const redirected=await checkSite(async()=>new Response(null,{status:301,headers:{location:'https://elsewhere.example/?x=1'}}),{url:'https://ai4bd-gamma.vercel.app'})
+  assert.equal(redirected.verdict,'error')
+  assert.match(redirected.problems[0],/redirected to https:\/\/elsewhere\.example\//)
   // An unrelated site that answers with HTML everywhere fails cleanly instead of crashing.
   const unrelatedSite=async()=>new Response('<html>other</html>')
   const unrelated=await checkSite(unrelatedSite,{url:'https://ai4bd-gamma.vercel.app',sha:''})

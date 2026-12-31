@@ -10,7 +10,7 @@ Status: **Fixed** (implemented and tested) · **Blocked** (needs an owner decisi
 
 | Severity | Fixed | Blocked | Deferred |
 | --- | --- | --- | --- |
-| P0 | 5 | 5 | 0 |
+| P0 | 7 | 3 | 0 |
 | P1 | 12 | 1 | 1 |
 | P2 | 5 | 0 | 5 |
 | P3 | 2 | 0 | 0 |
@@ -42,7 +42,7 @@ PRD-02 records the scope of the product review and is not counted.
 
 ### INF-04 · P0 · Deployment check targeted a retired deployment and had no identity check
 - **Current**: `scripts/live-check.mjs` and `scripts/connect-neon.mjs` assumed `https://ai4bd.vercel.app`. **Expected**: any deployment URL, identity compared with a supplied commit, non-zero exit on failure.
-- **Solution**: both scripts rewritten; retired origin reported explicitly; project and organisation identifiers read from `.vercel/project.json` or environment (no hard-coded IDs).
+- **Solution**: both scripts rewritten; retired origin reported explicitly; project and organisation identifiers read from `.vercel/project.json` or environment (no hard-coded IDs). A deployment that answers with Vercel Authentication's login redirect is reported as such instead of a generic network error (tested in `connection.test.mjs`).
 - **Status**: Fixed. **Test**: `connection.test.mjs` (ready, not-ready, wrong-deployment, retired, unrelated, unreachable, argument validation).
 
 ### INF-05 · P0 · Schema changes were not versioned and readiness could not detect drift
@@ -163,10 +163,10 @@ PRD-02 records the scope of the product review and is not counted.
 
 ### REL-01 · P0 · No continuous integration
 - **Solution**: `.github/workflows/ci.yml` — `node --version` via `.nvmrc` (24), `npm ci --no-audit --no-fund`, `npm run build`, `npm test`, PostgreSQL integration (`npm run test:pg`), `npm run scan:secrets`, `npm audit --audit-level=high`, and `check:live` on `main` when `vars.AI4BD_SITE_URL` is set.
-- **Status**: Fixed in the repository. **Blocked**: the first run needs the branch pushed (see REL-02).
+- **Status**: Fixed. First run on GitHub for commit `b8a654c` passed: `Install, build, test (SQLite)` and `Integration tests (PostgreSQL 17)`; `Production readiness (read-only)` is skipped by design outside `main`.
 
-### REL-02 · P0 · Branch push and pull request — **Blocked**
-- `git push` has no credentials in this workspace; the GitHub connector's `create_branch` write needed a confirmation that was not received. Nothing was pushed. A `git bundle` of the branch is delivered with the report so the owner can push it (`git fetch ai4bd.bundle release/production-hardening`).
+### REL-02 · P0 · Branch push and pull request
+- **Status**: Fixed — branch `release/production-hardening` pushed to `connectiot-org/AI4BD` and [pull request #1](https://github.com/connectiot-org/AI4BD/pull/1) opened against `main`, CI green. Merging is an owner decision after the environment blockers are cleared. Nothing was merged or deployed to production.
 
 ### REL-03 · P0 · Vercel project settings — **Blocked**
 - `nodeVersion` 24.x and `AI4BD_SITE_URL` were requested through the connector and **not applied** (confirmation not received). Owner action in the Vercel dashboard.

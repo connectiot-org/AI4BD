@@ -73,9 +73,20 @@ export async function checkSite(request = fetch, options = {}) {
   }
   if (retiredOrigins.includes(origin) && !options.allowRetired)
     fail('wrong-deployment', origin + ' is a retired deployment of an earlier release.')
-  const read = (path) => {
-    if (!/^https:\/\/[a-z0-9.-]+$/i.test(origin)) return Promise.reject(new Error('Invalid origin'))
-    return request(origin + path, { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(20000) })
+  // Redirects are inspected rather than followed: a deployment behind Vercel
+  // Authentication answers with a login redirect, which must be reported as
+  // such instead of a generic network failure.
+  class DeploymentError extends Error {}
+  const read = async (path) => {
+    if (!/^https:\/\/[a-z0-9.-]+$/i.test(origin)) throw new DeploymentError('Invalid origin')
+    const response = await request(origin + path, { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(20000) })
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get('location') || ''
+      if (/^https:\/\/vercel\.com\/sso-api\?/.test(location) || response.type === 'opaqueredirect')
+        throw new DeploymentError('the deployment is protected by Vercel Authentication (login redirect). Verify it with an authorised client (`vercel curl <url>` or a Vercel MCP connection), or check the production URL.')
+      throw new DeploymentError('it redirected to ' + (location.split('?')[0] || 'another address') + ' instead of answering.')
+    }
+    return response
   }
   let state
   try {
@@ -140,7 +151,8 @@ export async function checkSite(request = fetch, options = {}) {
       result.checks.forms = forms.every(Boolean)
     }
   } catch (error) {
-    fail('error', 'Could not reach the deployment (' + (error.name || 'network error') + ').')
+    fail('error', 'Could not reach the deployment: ' +
+      (error instanceof DeploymentError ? error.message : (error.name || 'network error') + '.'))
   }
   result.ok = result.verdict === 'not-ready' && result.problems.length === 0
   if (result.ok) result.verdict = 'ready'

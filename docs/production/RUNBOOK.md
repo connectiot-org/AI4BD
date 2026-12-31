@@ -25,11 +25,11 @@ Nothing below was performed by this work; each step needs credentials or a paid-
    git push origin release/production-hardening
    ```
    Then open the pull request `release/production-hardening` → `main` and wait for the `verify`, `postgres` and `production-readiness` checks.
-7. **Preview check** — after the preview deploys:
+7. **Preview check** — every push to the branch builds a preview (Vercel comments its URL on the pull request). Preview deployments are protected by **Vercel Authentication** by default, so an unauthenticated client — including `npm run check:live` — receives a login redirect and the checker reports `protected by Vercel Authentication` (exit code 2). Verify the preview with an authorised client instead:
    ```bash
-   npm run check:live -- --url https://<preview-url> --sha <commit>
+   vercel curl https://<preview-url>/health/ready      # requires a Vercel CLI login with access to the team
    ```
-   Expected verdict: `ready`, release equals the commit. Open `/health/ready` and confirm `schema: "current"` and `missing: []`.
+   On a preview without `DATABASE_URL` the expected answer is `503` with `missing` naming the variable; once the variables from step 3 exist, `200`, `schema: "current"`, `missing: []`, and `release` equal to the first seven characters of the pushed commit.
 8. **Merge and verify production** with the same command against the production URL.
 9. **Only after explicit approval**: set `AI4BD_ENABLE_INDEXING=true` on Production and redeploy.
 
