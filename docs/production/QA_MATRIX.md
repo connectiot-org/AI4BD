@@ -1,6 +1,6 @@
 # QA Matrix
 
-Test command: `npm test` (SQLite) and `npm run test:pg` (PostgreSQL; locally `AI4BD_TEST_PG=1 DATABASE_URL=postgres://test@127.0.0.1:5433/postgres npm test`). Both runs: **66 tests, 66 pass, 0 fail** on branch `release/production-hardening` at `67f7d6f`. Every test below was executed; nothing in this matrix is marked passed without a run.
+Test command: `npm test` (SQLite) and `npm run test:pg` (PostgreSQL; locally `AI4BD_TEST_PG=1 DATABASE_URL=postgres://test@127.0.0.1:5433/postgres npm test`). Both runs: **69 tests, 69 pass, 0 fail** on branch `release/production-hardening` (head at the time of the release report). Every test below was executed; nothing in this matrix is marked passed without a run.
 
 | Area | What is verified | Automated tests (file) | Other evidence |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Test command: `npm test` (SQLite) and `npm run test:pg` (PostgreSQL; locally `AI
 | Notifications | member reads only own in-app notifications | `site.test.mjs` | — |
 | Assistant | consent, assignment, no quiz keys sent, budget, honest failures, logging, configuration states | `assistant.test.mjs`, `assistant-budget.test.mjs` | — |
 | Return routes | `next` stays inside the site | `authorization.test.mjs` | — |
-| Secrets and dependencies | no secrets in tracked files; no known high/critical advisories | `scripts/secret-scan.mjs`, `npm audit` | both clean |
+| Secrets and dependencies | no secrets in tracked files; every scanner rule; scanner works outside a git checkout; no known high/critical advisories | `secret-scan.test.mjs`, `scripts/secret-scan.mjs`, `npm audit` | both clean |
 | Responsive layout | 15 pages × 360/390/768/1024/1440: no horizontal overflow, no console errors (75/75) | `scripts/ui-check.sh` (manual, headless Chromium) | `evidence/ui-check.json`, `evidence/home-360.png`, `evidence/home-1440.png` |
 | Accessibility (automated subset) | one `h1`, `lang`, alt attributes, labelled inputs, named controls, no duplicate ids, 24 px targets, no text under 12 px (75/75) | `scripts/ui-check.sh` | same file |
 | Performance (lab) | LCP, CLS on 75 local loads | `scripts/ui-check.sh` | median LCP 72 ms, max 220 ms, CLS 0 — local only |

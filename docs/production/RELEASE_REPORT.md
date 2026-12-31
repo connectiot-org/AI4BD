@@ -24,7 +24,7 @@
 
 ### Why not NO-GO
 
-Nothing found blocks the design: authorisation is enforced on the server and covered by negative tests; the identity gap (unverified email) is closed; the database changes are additive; dependency and secret scans are clean; 66 tests pass on SQLite and PostgreSQL.
+Nothing found blocks the design: authorisation is enforced on the server and covered by negative tests; the identity gap (unverified email) is closed; the database changes are additive; dependency and secret scans are clean; 69 tests pass on SQLite and PostgreSQL.
 
 ## What was delivered
 
@@ -54,8 +54,8 @@ CI workflow (build, SQLite tests, PostgreSQL integration, secret scan, audit, re
 | Check | Result |
 | --- | --- |
 | `npm run build` | 46 prerendered routes, release identity written |
-| `npm test` (SQLite) | 66 / 66 pass |
-| `npm run test:pg` (PostgreSQL 19 local; 17 in CI) | 66 / 66 pass |
+| `npm test` (SQLite) | 69 / 69 pass |
+| `npm run test:pg` (PostgreSQL 19 local; 17 in CI) | 69 / 69 pass |
 | `npm run scan:secrets` | no secrets detected |
 | `npm audit --audit-level=high` | 0 vulnerabilities |
 | Browser sweep | 75 / 75 loads without overflow, console errors, small targets or text under 12 px |

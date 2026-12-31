@@ -81,7 +81,7 @@ PRD-02 records the scope of the product review and is not counted.
 - **Remaining risk**: registration still signs the member in immediately (existing behaviour); the gate protects submissions, not the session.
 
 ### PRD-02 · P1 · Product review scope
-- The learning, workspace, admissions and portal suites were run against real PostgreSQL for the first time in this branch (they previously ran only on SQLite). All 66 tests pass on both databases. No additional P0 product defect was found in this review; it was a code review plus automated tests, not a manual exploratory test of every screen.
+- The learning, workspace, admissions and portal suites were run against real PostgreSQL for the first time in this branch (they previously ran only on SQLite). All 69 tests pass on both databases. No additional P0 product defect was found in this review; it was a code review plus automated tests, not a manual exploratory test of every screen.
 
 ## Security
 
@@ -101,7 +101,8 @@ PRD-02 records the scope of the product review and is not counted.
 
 ### SEC-05 · P1 · No secret scanning or dependency review in the release path
 - **Solution**: `scripts/secret-scan.mjs` (private keys, database passwords, Resend/GitHub/AWS/Google/Slack keys, assigned settings) runs in CI and in `npm run scan:secrets`; `npm audit --audit-level=high` in CI. Scanner verified with planted secrets before use.
-- **Status**: Fixed. **Evidence**: `No secrets detected in tracked or new files.`; `npm audit` → 0 vulnerabilities.
+- **Status**: Fixed. The scanner now also works outside a git checkout (it walks the working tree instead of crashing) and is covered by `tests/secret-scan.test.mjs` (every rule, placeholders, fallback, clean scan of this repository).
+- **Evidence**: `No secrets detected in tracked or new files.`; `npm audit` → 0 vulnerabilities.
 
 ### SEC-06 · P1 · Documentation pointed at the retired deployment
 - **Solution**: `docs/DEPLOYMENT.md` rewritten for the current contract; links in `docs/WORKSPACES.md`, `docs/COURSES_BN.md` and `NEON_BN.md` made site-relative. **Status**: Fixed.
