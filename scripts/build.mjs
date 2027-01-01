@@ -17,6 +17,8 @@ for (const name of [
   'client.js',
   'portal.js',
   'portal.css',
+  'lab.css',
+  'lab.js',
   'simulator.js',
   'legacy.js',
   'images/favicon.svg',

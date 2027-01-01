@@ -7,6 +7,7 @@ import { join } from 'node:path'
 const env = process.env,
   folder = mkdtempSync(join(tmpdir(), 'ai4bd-portal-test-'))
 import { isolatedDatabase, resetDatabase } from './helpers/database.mjs'
+import { enrolMfa } from './helpers/mfa.mjs'
 const pg = isolatedDatabase()
 if (pg) await resetDatabase(pg)
 Object.assign(env, {
@@ -73,6 +74,7 @@ async function login(email) {
   await post({action:'verify',email,challenge:challenge.challenge,code:challenge.devCode,newPassword:password,confirmPassword:password})
   const result=await post({action:'password',identifier:email,password})
   assert.ok(result.sid&&!result.challenge)
+  if(email===env.ADMIN_EMAIL)await enrolMfa(post,result.sid)
   return result.sid
 }
 const [ops,teacher,boss,user,other]=await Promise.all(['ops-portal','teacher-x','manager-x','learner-x','unrelated-x'].map(name=>login(name+'@example.test')))
@@ -83,16 +85,19 @@ const instructor='teacher-x@example.test'
 const create=async (mode,capacity='5')=>(await act('course',{title:'Responsible evaluation',summary:'A short course',mode,days:'45',capacity,instructor})).path.split('/').at(-1)
 const lesson={section:'First steps',title:'Methods',body:'Check the baseline.',required:'yes',limit:'2',minutes:'30',pass:'75'}
 test('Login choices, private views, direct enrolment, immutable releases and seat concurrency',async()=>{
+  // One private sign-in page for every member area: no registration, no workspace choices.
   for(const route of ['/dashboard','/student','/teaching','/business','/admin/learning','/dashboard/certificates']){
-    assert.match(await get(route),/Account access/)
-    assert.match(await get(route),/Business customer/)
+    const page=await get(route)
+    assert.match(page,/<h1>Research Lab Member Portal<\/h1>/)
+    assert.match(page,/data-action="password"/)
+    assert.doesNotMatch(page,/data-action="register"|Create an account|Create your account|Business customer/)
   }
-  for(const path of ['/admin/learning','/admin/learning?tab=courses','/admin/learning?tab=companies','/admin/learning?tab=completion','/bn/admin/learning'])
+  for (const path of ['/admin/learning','/admin/learning?tab=courses','/admin/learning?tab=companies','/admin/learning?tab=completion','/bn/admin/learning'])
     await get(path,ops)
   await get('/admin/learning',teacher,403)
-  for (const [path,label] of [['student','Student'],['business','Business'],['teaching','Instructor'],['admin','Admin']]){
+  for (const path of ['student','business','teaching','admin']){
     const page=await get('/api/site?__route='+path+'&_vercel_share=test-marker&tab=people')
-    assert.ok(page.includes('<h1>'+label+' sign in</h1>'))
+    assert.match(page,/<h1>Research Lab Member Portal<\/h1>/)
     assert.doesNotMatch(page,/test-marker/)
     assert.ok(page.includes('/'+path+'?tab=people'))
   }

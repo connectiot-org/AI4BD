@@ -7,6 +7,7 @@ import { join } from 'node:path'
 const env = process.env,
   folder = mkdtempSync(join(tmpdir(), 'ai4bd-test-'))
 import { isolatedDatabase, resetDatabase } from './helpers/database.mjs'
+import { enrolMfa } from './helpers/mfa.mjs'
 const pg = isolatedDatabase()
 if (pg) await resetDatabase(pg)
 Object.assign(env, {
@@ -74,6 +75,8 @@ async function login(email) {
   await post({action:'verify',email,challenge:challenge.challenge,code:challenge.devCode,newPassword:password,confirmPassword:password})
   const result=await post({action:'password',identifier:email,password})
   assert.ok(result.sid&&!result.challenge)
+  // The administrator must enrol an authenticator app before the session is trusted.
+  if(email===env.ADMIN_EMAIL)await enrolMfa(post,result.sid)
   return result.sid
 }
 let admin, student, other
@@ -132,21 +135,30 @@ test('Public routes, static references, canonical links and bilingual navigation
   assert.match(await get('/search?q=Bangla'), /Bangla AI simulator/)
   await get('/absent', '', 404)
 })
-test('Home and portals leave the four workspace choices to sign-in in both languages', async () => {
+test('Home and public pages carry no registration or portal links; one sign-in page remains', async () => {
   for (const prefix of ['', '/bn']) {
     const main = async path => (await get(prefix + path)).match(/<main id="main">([\s\S]*?)<\/main>/)[1]
     const home = await main('/')
-    const portals = await main('/portals')
-    for (const body of [home, portals]) {
-      assert.doesNotMatch(body, /class="workspaces"|Member portals|সদস্য পোর্টাল|href="(?:\/bn)?\/(?:demo|tour)\//)
-    }
     for (const path of ['/programs', '/research', '/learn/bangla-ai-simulator'])
       assert.ok(home.includes(`href="${prefix}${path}"`))
-    for (const path of ['/login', '/signup'])
-      assert.ok(portals.includes(`href="${prefix}${path}"`))
-    const login = await main('/login')
-    for (const path of ['/student', '/teaching', '/business', '/admin'])
-      assert.ok(login.includes(`href="${prefix}${path}"`))
+    // Registration is closed: the former sign-up and portal chooser addresses lead to the sign-in page.
+    for (const path of ['/signup', '/portals', '/lab/settings']) {
+      const res = await fetch(base + prefix + path, { redirect: 'manual' })
+      assert.equal(res.status, 308, path)
+      assert.ok(res.headers.get('location').endsWith('/login') || res.headers.get('location').endsWith('/account/security'), path)
+    }
+    const page = await get(prefix + '/login')
+    assert.match(page, /<h1>(?:Research Lab Member Portal|রিসার্চ ল্যাব সদস্য পোর্টাল)<\/h1>/)
+    assert.doesNotMatch(page, /href="(?:\/bn)?\/(?:signup|portals|tour|demo|apply)(?:[?#"])/)
+    assert.doesNotMatch(page, /Create (?:an |your )account|Sign in with|data-action="register"/)
+    // The public frame no longer advertises registration or portal entry points.
+    // Page content is unchanged; only the navigation (header and footer) lost its registration and portal entries.
+    for (const path of ['/', '/contact']) {
+      const page = await get(prefix + path)
+      const frame = page.slice(0, page.indexOf('<main id="main">')) + page.slice(page.indexOf('<footer>'))
+      assert.doesNotMatch(frame, /href="(?:\/bn)?\/(?:signup|portals|apply|student|dashboard)(?:[?#"])|Member portals|সদস্য পোর্টাল|Learning portal|Applicant portal|Apply now|আবেদন করুন/)
+      assert.ok(frame.includes(`href="${prefix}/login"`))
+    }
   }
 })
 test('Time boundaries for unpublished, paused, upcoming, open and closed', () => {
@@ -488,7 +500,7 @@ test('All staff areas render and sessions can be revoked', async () => {
   ])
     assert.match(await get('/admin?tab=' + tab, admin), /Staff workspace/)
   await post({ action: 'logout' }, student)
-  assert.match(await get('/dashboard', student), /Account access/)
+  assert.match(await get('/dashboard', student), /Research Lab Member Portal/)
 })
 test('A member can read only their own in-app notifications, independent of delivery',async()=>{
   const {write,notify}=await import('../src/db.mjs')
@@ -526,10 +538,10 @@ const answer=(email,ch,password=secret)=>({action:'verify',email,code:ch.devCode
 
 test('Only Forgot password exposes email-code controls in both locales',async()=>{
   for(const prefix of ['','/bn']){
+    // Registration is closed: the former sign-up address shows the sign-in page without account fields.
     const page=await get(prefix+'/signup')
-    for(const key of ['name','email','phone','country','username','password','confirmPassword'])
-      assert.ok(page.includes('name="'+key+'"'),key)
-    assert.doesNotMatch(page,/name="occupation"|name="interest"|data-action="code"|data-action="verify"/)
+    assert.match(page,/<h1>(?:Research Lab Member Portal|রিসার্চ ল্যাব সদস্য পোর্টাল)<\/h1>/)
+    assert.doesNotMatch(page,/name="(?:name|phone|country|username|confirmPassword|occupation|interest)"|data-action="(?:register|code|verify)"/)
     for(const path of ['/login','/login?method=code','/teaching','/admin','/business','/student','/dashboard','/account/profile']){
       const html=await get(prefix+path)
       assert.match(html,/data-action="password"/)
@@ -579,7 +591,7 @@ test('Username is optional, editable and unique, with no code on password change
   const change={action:'changePassword',newPassword:secret+' one',confirmPassword:secret+' one'}
   await post({...change,password:'wrong'},sid,401)
   assert.ok((await post({...change,password:secret},sid)).reauth)
-  assert.match(await get('/student',session.sid),/Student sign in/)
+  assert.match(await get('/student',session.sid),/Research Lab Member Portal/)
   await post(signin(email),'',401)
   assert.ok((await post(signin('new_name',secret+' one'))).sid)
   assert.deepEqual(await (await database()).read.list('otp',email),[])
@@ -597,7 +609,7 @@ test('Login and signup OTP APIs are retired. Recovery replaces prior codes, ends
   assert.equal(result.sid,'ai4bd=')
   await post(reset,'',401)
   await post(signin(email),'',401)
-  assert.match(await get('/student',sid),/Student sign in/)
+  assert.match(await get('/student',sid),/Research Lab Member Portal/)
   const entry=await post({...signin('reset_only',password),next:'/student'})
   assert.equal(entry.path,'/student')
   assert.ok(entry.sid&&!entry.challenge)
@@ -631,7 +643,7 @@ test('Reserved roles and invitations cannot be claimed via open registration',as
   const {sid}=await post(register(other))
   await write(db=>db.set('role',other,{role:'director'}))
   await post(signin(other),'',403)
-  assert.match(await get('/admin',sid),/Admin sign in/)
+  assert.match(await get('/admin',sid),/Research Lab Member Portal/)
   await post(answer(other,await recovery(other),secret+' claimed'))
   const loginResult=await post(signin(other,secret+' claimed'))
   assert.match(await get('/admin',loginResult.sid),/Staff workspace/)
@@ -654,9 +666,10 @@ test('Samples remain separate and registration preserves a selected destination'
   assert.match(html,/EX-01 · Asha Example/)
   const route='/teaching/example?tab=people'
   const guest=await get(route)
-  for(const path of ['/forgot-password','/signup']){
-    const href=path+'?next='+encodeURIComponent(route)
-    assert.ok(guest.includes('href="'+href+'"'))
-    assert.ok((await get(href)).includes('name="next" value="'+route+'"'))
-  }
+  // Recovery keeps the return route; the former sign-up link is gone.
+  const href='/forgot-password?next='+encodeURIComponent(route)
+  assert.ok(guest.includes('href="'+href+'"'))
+  assert.ok((await get(href)).includes('name="next" value="'+route+'"'))
+  assert.ok(guest.includes('name="next" value="'+route+'"'))
+  assert.doesNotMatch(guest,/href="\/signup/)
 })

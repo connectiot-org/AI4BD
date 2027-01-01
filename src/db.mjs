@@ -159,6 +159,26 @@ function repository(run) {
         )
       ).map(unpack)
     },
+    async total(kind, owner) {
+      const [r] = await run(
+        'SELECT COUNT(*) AS total FROM ai4bd_records WHERE kind=?' +
+          (owner === undefined ? '' : ' AND owner=?'),
+        owner === undefined ? [kind] : [kind, owner],
+      )
+      return Number(r.total)
+    },
+    // Database-level pagination for the administrator lists: bounded page reads
+    // instead of loading every record of a kind.
+    async page(kind, owner, offset = 0, limit = 25) {
+      return (
+        await run(
+          'SELECT * FROM ai4bd_records WHERE kind=?' +
+            (owner === undefined ? '' : ' AND owner=?') +
+            ' ORDER BY changed DESC,id LIMIT ' + Number(limit) + ' OFFSET ' + Number(offset),
+          owner === undefined ? [kind] : [kind, owner],
+        )
+      ).map(unpack)
+    },
     async listBy(kind, key, value, limit = 100000) {
       // Scoped read by a JSON field (indexed on kind, filtered in the database)
       // instead of loading every record of a kind into memory.

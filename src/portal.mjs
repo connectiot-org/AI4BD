@@ -2,7 +2,8 @@ import {returnPath,withReturn} from './return-path.mjs'
 import {active,progress,ready} from './learning.mjs'
 import {memberFields,passwordFields,profilePage,security,workspaceField} from './account-ui.mjs'
 import {workspaceNotice} from './workspace-ui.mjs'
-import { cfg, canSign, hash, check } from './db.mjs'
+import { cfg, canSign, canRecover, hash, check } from './db.mjs'
+import { labDashboard, labAdmin, labSecurity } from './lab-pages.mjs'
 import {
   locate,
   labels,
@@ -56,43 +57,33 @@ const compact = (tag, title, desc, body) =>
     ),
   )
 const idField = (id) => hidden('id', id)
-function login(c) {
-  const signup = c.path === '/signup'
+const legacyTabs = ['reviews', 'intakes', 'programmes', 'content', 'inbox', 'events', 'reports', 'workspaces', 'access']
+export function login(c) {
   const {l}=c
   const params=new URLSearchParams(c.params)
-  params.delete('method')
-  params.delete('updated')
+  for(const key of ['method','updated','mfa'])params.delete(key)
   const query=params.size?'?'+params:''
-  const target=returnPath(signup||c.path==='/login'?params.get('next'):c.path+query)
-  const body=signup?form('register',workspaceField(c,target)+memberFields(c,{},true)+passwordFields(c,true)+hidden('next',target)+
-    '<small>'+l('How we use your information','তথ্য ব্যবহারের নিয়ম')+' · '+link('/privacy',l('Privacy notice','গোপনীয়তা'))+'</small>',
-    l('Create account','অ্যাকাউন্ট খুলুন')):
-    form('password',field('identifier',l('Email or username','ইমেইল অথবা ইউজারনেম'),'','text',true,
+  const target=returnPath(c.path==='/login'?params.get('next'):c.path+query)
+  // The only sign-in page. Accounts are provisioned by the administrator; there
+  // is no sign-up, social or workspace choice here.
+  const mfa=!!(c.user&&c.gate==='pending')
+  const body=mfa
+    ?form('mfa',field('code',l('Authenticator code or recovery code','অথেনটিকেটর কোড বা রিকভারি কোড'),'','text',true,'autocomplete="one-time-code" maxlength="12"'),l('Verify','যাচাই করুন'))+
+      form('logout','',l('Cancel and sign out','বাতিল করে সাইন আউট'),'mini')
+    :form('password',field('identifier',l('Email','ইমেইল'),'','text',true,
       'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254"')+
-      field('password',l('Password','পাসওয়ার্ড'),'','password',true,'autocomplete="current-password" maxlength="256"')+
-      hidden('next',target),l('Sign in','লগইন করুন'))+
-      link(withReturn('/forgot-password',target),l('Forgot password?','পাসওয়ার্ড ভুলে গেছেন?'))
-  const modes = Object.assign(Object.create(null),{
-    student:[l('Student sign in','শিক্ষার্থী লগইন'),l('Resume lessons, submit a project or accept your course invitation.','পাঠ চালিয়ে যান, প্রকল্প জমা দিন অথবা আমন্ত্রণ গ্রহণ করুন।')],
-    teaching:[l('Instructor sign in','শিক্ষক লগইন'),l('Prepare course materials, review written answers and follow your learners.','পাঠ সাজান, উত্তর মূল্যায়ন করুন এবং শিক্ষার্থীদের অগ্রগতি দেখুন।')],
-    business:[l('Business sign in','প্রতিষ্ঠানের লগইন'),l('Invite colleagues and track training across your team.','সহকর্মীদের আমন্ত্রণ জানান এবং প্রশিক্ষণের অগ্রগতি দেখুন।')],
-    admin:[l('Admin sign in','অ্যাডমিন লগইন'),l('Manage intakes, applications, teaching access and certificates.','ভর্তি, আবেদন, শিক্ষকের দায়িত্ব ও সনদ পরিচালনা করুন।')]
-  })
-  const workspace = target.split(/[?#]/, 1)[0].split('/')[1]
-  const tourRole = workspace==='teaching'?'instructor':modes[workspace]?workspace:'student'
-  const [title,desc]=signup ? [l('Create your account','অ্যাকাউন্ট খুলুন'),l('Use one account for courses, applications and certificates.','কোর্স, আবেদন ও সনদের জন্য একটি অ্যাকাউন্ট খুলুন।')] :
-    modes[workspace]||[l('Sign in','লগইন করুন'),l('Continue to your dashboard, applications and courses.','আপনার ড্যাশবোর্ড, আবেদন ও কোর্সে ফিরুন।')]
-  const other=signup?link(withReturn('/login',target),l('Already registered? Sign in','অ্যাকাউন্ট আছে? লগইন করুন')):
-    link(withReturn('/signup',target),l('Create an account','নতুন অ্যাকাউন্ট খুলুন'))
-  const intro=signup?'<p class="auth-hint">'+l('Use your email or choose an optional username for future sign-ins.','পরে ইমেইল বা চাইলে ইউজারনেম দিয়ে লগইন করতে পারবেন।')+'</p>':entryChoices(c,'/'+workspace)
-  return page(title,section('',`<div class="split formpage lp-login">
-    <div>${kicker('AI4BD / '+l('Member portal','সদস্য পোর্টাল'))}<h1>${title}</h1><p>${desc}</p>${intro}</div>
-    <div>${panel(signup?l('Your details','আপনার তথ্য'):l('Account access','অ্যাকাউন্টে প্রবেশ'),
-      (!signup&&c.params.get('updated')==='1'?note(l('Password saved. Sign in again.','পাসওয়ার্ড সেভ হয়েছে। আবার লগইন করুন।')):'')+
-      (canSign?body:notReady())+`<div class="auth-switch">${other}</div>`)}
-      <div class="auth-options">${link('/portals',l('All portals','সব পোর্টাল'))}
-        ${link('/tour/'+tourRole,l('Try a sample workspace','নমুনা পোর্টাল দেখুন'))}</div>
-    </div></div>`,'',signup?'auth-section registration':'auth-section'))
+      field('password',l('Password','পাসওয়ার্ড'),'','password',true,'autocomplete="current-password" maxlength="256"')+
+      hidden('next',target),l('Sign in','লগইন করুন'))
+  const support=cfg.admin||cfg.email
+  const recovery=canRecover
+    ?link(withReturn('/forgot-password',target),l('Forgot password?','পাসওয়ার্ড ভুলে গেছেন?'))
+    :`<a class="arrowlink" href="mailto:${esc(support)}">${l('Forgot password? Contact the administrator','পাসওয়ার্ড ভুলে গেছেন? প্রশাসকের সঙ্গে যোগাযোগ করুন')} ${icon('arrow-right',18)}</a>`
+  const notice=c.params.get('updated')==='1'?note(l('Password saved. Sign in again.','পাসওয়ার্ড সেভ হয়েছে। আবার লগইন করুন।')):
+    c.params.get('mfa')==='1'&&!mfa?note(l('Enter your password first; you will then be asked for a code from your authenticator app.','আগে পাসওয়ার্ড দিন; এরপর অথেনটিকেটর অ্যাপের কোড চাওয়া হবে।')):''
+  return page(l('Research Lab Member Portal','রিসার্চ ল্যাব সদস্য পোর্টাল'),section('',`<div class="split formpage lp-login">
+    <div>${kicker('AI4BD / '+l('Research Lab','রিসার্চ ল্যাব'))}<h1>${l('Research Lab Member Portal','রিসার্চ ল্যাব সদস্য পোর্টাল')}</h1><p>${l('Private workspace for the administrators and student research interns of the AI4BD Research Lab.','এআইফোরবিডি রিসার্চ ল্যাবের প্রশাসক ও শিক্ষার্থী গবেষকদের নিজস্ব কর্মক্ষেত্র।')}</p>
+    <p class="auth-hint">${l('Accounts are created by the administrator for selected candidates. There is no public registration.','নির্বাচিত প্রার্থীদের অ্যাকাউন্ট প্রশাসক তৈরি করেন। কোনো পাবলিক নিবন্ধন নেই।')}</p></div>
+    <div>${panel(mfa?l('Two-step verification','দুই ধাপে যাচাই'):l('Sign in','লগইন'),notice+(canSign?body:notReady())+(mfa?'':`<p class="auth-options">${recovery}</p>`))}</div></div>`,'','auth-section'))
 }
 async function notifications(c) {
   const [rows, read] = await Promise.all([c.db.list('mail',c.user,100), c.db.list('readNotice',c.user)])
@@ -456,7 +447,7 @@ export async function portal(c) {
   if(path==='/forgot-password')return security(c,true)
   if(path==='/account/profile'||path==='/account/security'){
     if(!user)return login(c)
-    return path.endsWith('profile')?profilePage(c):security(c)
+    return path.endsWith('profile')?profilePage(c):await labSecurity(c,await security(c))
   }
   if(learningRoute(path)){
     c.private=true
@@ -481,7 +472,12 @@ export async function portal(c) {
     return null
   if (!user) return login(c)
   if (path === '/notifications') return notifications(c)
+  // The administrator's landing page is the lab dashboard; the site administration
+  // tools remain available under their own tabs.
+  // Lab pages use the lab layout: the research intern's dashboard and the administrator's lab dashboard.
+  if (path === '/admin' && c.labRole === 'admin' && !legacyTabs.includes(c.params.get('tab'))) return ((c.lab = true), labAdmin(c))
   if (path === '/admin') return staff(c)
+  if (path === '/dashboard' && c.labRole === 'student') return ((c.lab = true), labDashboard(c))
   if (path.startsWith('/workspace/')) return workspace(c)
   if (path === '/preferences')
     return newsletter(c, await c.db.get('subscriber', hash(user)))

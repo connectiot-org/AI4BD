@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { isolatedDatabase, resetDatabase } from './helpers/database.mjs'
+import { enrolMfa } from './helpers/mfa.mjs'
 
 // Database engineering checks for the paths that were profiled: counters that
 // are written concurrently without the global lock, and capacity decisions
@@ -52,7 +53,9 @@ async function login(email) {
   await write((db) => db.set('account', hash(email), { verifiedAt: Date.now() }, email))
   const challenge = await post({ action: 'code', email, intent: 'recovery' })
   await post({ action: 'verify', email, challenge: challenge.challenge, code: challenge.devCode, newPassword: password, confirmPassword: password })
-  return (await post({ action: 'password', identifier: email, password })).sid
+  const signedIn = await post({ action: 'password', identifier: email, password })
+  if (email === env.ADMIN_EMAIL) await enrolMfa(post, signedIn.sid)
+  return signedIn.sid
 }
 const db = (await database()).read
 const ops = await login('ops-scale@example.test')

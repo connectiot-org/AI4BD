@@ -2,8 +2,10 @@ import {returnPath,withReturn} from './return-path.mjs'
 import {isWorkspace, registrationDestination, workspaceForPath} from './workspaces.mjs'
 import { scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import { cfg, canSign, canRecover, canMail, check, hash, token, otp, write, deliver, practice, neonLogin, database, live } from './db.mjs'
+import { cfg, canSign, canRecover, canMail, check, hash, token, otp, write, deliver, practice, neonLogin, database, live, HTTPError } from './db.mjs'
 import { sendNeonCode, verifyNeonCode } from './neon-login.mjs'
+import { studentRecord } from './lab-data.mjs'
+import { matchingStep } from './totp.mjs'
 
 export const occupations = ['Student','Professional','Researcher','Educator','Other']
 export function registrationWorkspace(data) {
@@ -39,7 +41,7 @@ function validatePassword(value,confirm){
   check(typeof value==='string'&&value.trim().length>=15&&value.length<=256,'Use 15 to 256 characters for your password.')
   check(value===confirm,'Passwords do not match.')
 }
-async function encode(password){
+export async function encode(password){
   const salt=token(16)
   return {salt,digest:(await digest(password,salt)).toString('hex'),version:token(16)}
 }
@@ -78,11 +80,11 @@ export async function requireVerified(db,email){
   const account=await db.get('account',hash(email))
   check(account?.verifiedAt,'Verify your email address before you continue. Open Account → Security to send a verification code.',403)
 }
-async function issue(db,email,session,account,next){
+export async function issue(db,email,session,account,next,flags={}){
   const now=Date.now(),sid=token(32)
   await db.set('account',hash(email),{...account,lastLogin:now},email)
   if(session)await db.del('session',hash(session))
-  await db.set('session',hash(sid),{expires:now+604800000,method:'password',unverified:!account.verifiedAt},email)
+  await db.set('session',hash(sid),{expires:now+604800000,method:'password',unverified:!account.verifiedAt,...flags},email)
   return {ok:true,path:returnPath(next),cookie:sid}
 }
 async function rotate(db,email,credential,verified,next){
@@ -91,6 +93,8 @@ async function rotate(db,email,credential,verified,next){
     await db.set('account',key,{...account,verifiedAt:Date.now()},email)
     await db.inferSignup(key)
   }
+  const {mustChangePassword:done,...current}=await db.get('account',key)||{}
+  if(done)await db.set('account',key,current,email)
   await db.set('credential',key,credential,email)
   for(const row of await db.list('session',email))await db.del('session',row.id)
   for(const row of await db.list('otp',email))await db.del('otp',row.id)
@@ -101,6 +105,10 @@ export async function authenticate(d,{user,session,ip},quota,mail){
   check(canSign,'Account services unavailable.',503)
   const {read}=await database()
   if(d.action==='register'){
+    // Invitation-only policy: no public self-registration. The check is repeated
+    // inside the transaction that would create the records, so it cannot be
+    // bypassed by a direct request, and no account row is ever written.
+    check(practice,'Accounts are created by the administrator for invited candidates only.',403)
     const workspace=registrationWorkspace(d)
     const email=mail(d.email),key=hash(email)
     const {name,...contact}=memberDetails(d,true)
@@ -111,6 +119,7 @@ export async function authenticate(d,{user,session,ip},quota,mail){
     })
     const credential=await encode(d.password)
     return write(async db=>{
+      check(practice,'Accounts are created by the administrator for invited candidates only.',403)
       check(!await db.get('account',key)&&!await db.get('credential',key)&&
         !await requiresClaim(db,email)&&!await db.hasMemberHistory(email),reserved,409)
       const username=await usernameFor(db,d.username,email)
@@ -138,7 +147,10 @@ export async function authenticate(d,{user,session,ip},quota,mail){
       return db.get('credential',key)
     })
     if(!change||cred)await matches(d.password,cred)
-    if(change)validatePassword(d.newPassword,d.confirmPassword)
+    if(change){
+      validatePassword(d.newPassword,d.confirmPassword)
+      check(d.newPassword!==d.password,'Choose a password that is different from the current one.')
+    }
     const fresh=change?await encode(d.newPassword):null
     return write(async db=>{
       const account=await db.get('account',key),current=await db.get('credential',key)
@@ -146,16 +158,63 @@ export async function authenticate(d,{user,session,ip},quota,mail){
       if(!identifier.includes('@'))check(account.username===identifier,wrong,401)
       if(!account.verifiedAt)check(!await requiresClaim(db,email),'Use Forgot password to claim your assigned account.',403)
       if(!change){
+        // Roles are decided here, on the server, from the stored records only.
+        const student=await studentRecord(db,email)
+        if(student&&student.status!=='Active')throw new HTTPError('This account is '+student.status.toLowerCase()+'. Contact the administrator.',403)
         let next=returnPath(d.next)
-        if(workspaceForPath(next)==='admin' && email!==cfg.admin){
-          const role=(await db.get('role',email))?.role || 'student'
+        if(email===cfg.admin){
+          if(account.mfa?.enrolled){
+            // The password is correct; a second factor is still required before any session is trusted.
+            if(session)await db.del('session',hash(session))
+            const pending=token(32),now=Date.now()
+            await db.set('account',key,{...account,lastLogin:now},email)
+            // The five-minute pending session is sent as the cookie; it can do nothing except complete this step.
+            await db.set('session',hash(pending),{expires:now+300000,method:'password',mfaPending:true},email)
+            return {ok:true,mfa:true,path:'/login?mfa=1',cookie:pending}
+          }
+          next=/^\/admin(?:[/?#]|$)/.test(next)?next:'/admin'
+          return issue(db,email,session,account,next,{mustChange:!!account.mustChangePassword,mfaRequired:!account.mfa?.enrolled})
+        }
+        if(student)next=/^\/(?:lab|dashboard|student|notifications|account|files)(?:[/?#]|$)/.test(next)?next:'/dashboard'
+        else if(workspaceForPath(next)==='admin'){
+          // Members without staff access land on their dashboard instead of a refused staff page.
+          const role=(await db.get('role',email))?.role||'student'
           if(['student','instructor'].includes(role))next='/dashboard'
         }
-        return issue(db,email,session,account,next)
+        return issue(db,email,session,account,next,student?{mustChange:!!account.mustChangePassword}:{})
       }
       const active=await db.get('session',hash(session))
       check(active?.owner===email&&active.expires>Date.now()&&(cred||account.verifiedAt),'Sign in again.',401)
       return rotate(db,email,fresh,false,'/dashboard')
+    })
+  }
+  if(d.action==='mfa'){
+    // Second step of an administrator sign-in: a six-digit authenticator code
+    // from the current or adjacent 30-second step, or a one-time recovery code.
+    const code=String(d.code||'').trim()
+    // The address comes from the pending session on the server, never from the request.
+    const email=user
+    check(email&&session&&email===cfg.admin,'Start by signing in with your password.',401)
+    const key=hash(email),account=await read.get('account',key)
+    const pending=await read.get('session',hash(session))
+    check(pending?.mfaPending&&pending.expires>Date.now()&&account?.mfa?.enrolled,'Start by signing in with your password.',401)
+    await write(async db=>{
+      await db.cleanup()
+      await quota(db,'mfa:'+key,10,300000)
+    })
+    return write(async db=>{
+      const current=await db.get('account',key),row=await db.get('session',hash(session))
+      check(row?.mfaPending&&row.expires>Date.now()&&current?.mfa?.enrolled,'Start by signing in with your password.',401)
+      const step=matchingStep(current.mfa.secret,code),normal=code.toUpperCase()
+      const recovery=step<0?(current.mfa.recovery||[]).indexOf(hash(normal)):-1
+      const fresh=step>(current.mfa.usedStep??-1)
+      check(fresh||recovery>=0,'Incorrect code. Use the next code from your authenticator app or a recovery code.',401)
+      const mfa={...current.mfa}
+      if(recovery>=0){mfa.recovery=mfa.recovery.filter((_,i)=>i!==recovery);mfa.recoveryUsed=(mfa.recoveryUsed||0)+1}
+      else mfa.usedStep=step
+      await db.set('account',key,{...current,mfa},email)
+      await db.log(email,'Signed in with a second factor','self')
+      return issue(db,email,session,{...current,mfa},'/admin',{mfa:true,mustChange:!!current.mustChangePassword})
     })
   }
   // Codes serve exactly two purposes: recovering a password and verifying the
@@ -221,6 +280,8 @@ export async function authenticate(d,{user,session,ip},quota,mail){
       await quota(db,'send:'+ip,40,600000)
       await quota(db,'otp:'+email,5,600000)
       if(!await db.get('account',key)&&!await requiresClaim(db,email)&&!await db.hasMemberHistory(email))return false
+      const intern=await db.get('labStudent',key)
+      if(intern&&intern.status!=='Active')throw new HTTPError('This account is '+intern.status.toLowerCase()+'. Contact the administrator.',403)
       const credential=await db.get('credential',key)
       for(const old of await db.list('otp',email))await db.del('otp',old.id)
       await db.set('otp',id,{purpose:'recover-password',version:credential?.version||null,tries:0,expires,

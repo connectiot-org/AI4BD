@@ -21,7 +21,7 @@ Object.assign(env, {
   AI4BD_TEST_LOGS: '1',
 })
 const { default: handler } = await import('../api/site.js')
-const { cfg, practice, close } = await import('../src/db.mjs')
+const { cfg, practice, close, write, hash, database } = await import('../src/db.mjs')
 const server = createServer(handler)
 await new Promise((r) => server.listen(0, '127.0.0.1', r))
 const address = 'http://127.0.0.1:' + server.address().port
@@ -34,12 +34,22 @@ globalThis.fetch = async (url, o) => {
   }
   throw new Error('Unexpected outbound request')
 }
-const action = (data) =>
+const action = (data, cookie = '') =>
   nativeFetch(address + '/api/site?__route=actions', {
     method: 'POST',
-    headers: { 'X-AI4BD': '1', 'Content-Type': 'application/json' },
+    headers: { 'X-AI4BD': '1', 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) },
     body: JSON.stringify(data),
   })
+// Administrators enrol an authenticator app before their session is trusted.
+const { codeAt, decodeSecret, currentStep } = await import('../src/totp.mjs')
+const enrolMfa = async (cookie) => {
+  const setup = await (await action({ action: 'lab.mfaSetup' }, cookie)).json()
+  const done = await action({ action: 'lab.mfaConfirm', code: codeAt(decodeSecret(setup.secret), currentStep()) }, cookie)
+  const body = await done.text()
+  assert.equal(done.status, 200, body)
+  return JSON.parse(body).recoveryCodes
+}
+let recoveryCodes = []
 after(async () => {
   globalThis.fetch = nativeFetch
   await new Promise((r) => server.close(r))
@@ -78,10 +88,14 @@ test('Hosted endpoint disables practice intakes, local codes and preview indexin
     login.headers.get('set-cookie'),
     /HttpOnly; SameSite=Lax; Max-Age=604800; Secure/,
   )
-  const r2 = await nativeFetch(
-    address + '/api/site?__route=admin&tab=content',
-    { headers: { cookie: login.headers.get('set-cookie').split(';')[0] } },
-  )
+  const adminCookie = login.headers.get('set-cookie').split(';')[0]
+  // The recovered administrator session is restricted until a second factor is enrolled.
+  const gated = await nativeFetch(address + '/api/site?__route=admin&tab=content', { headers: { cookie: adminCookie }, redirect: 'manual' })
+  assert.equal(gated.status, 303)
+  assert.match(gated.headers.get('location'), /\/account\/security\?mfa=1/)
+  recoveryCodes = await enrolMfa(adminCookie)
+  assert.equal(recoveryCodes.length, 8)
+  const r2 = await nativeFetch(address + '/api/site?__route=admin&tab=content', { headers: { cookie: adminCookie } })
   assert.match(await r2.text(), /Create entry/)
 })
 test('Missing sender configuration only disables recovery', () => {
@@ -184,16 +198,29 @@ test('Hosted accounts must verify their email with a single-use code before appl
   // The administrator from the first test opens an intake.
   const admin=await action({action:'password',identifier:'staff-hosted@example.test',password:'hosted test recovery pass'})
   const adminCookie=admin.headers.get('set-cookie').split(';')[0]
-  const cohort=await post(adminCookie,{action:'cohort',id:'pilot-2030',title:'Pilot intake',description:'Verification test intake',
+  // Enrolled in the previous test, the administrator now needs the second factor to sign in.
+  // The enrolment code belongs to a step that is already used, so a recovery code completes this sign-in.
+  const signedIn=await post(adminCookie,{action:'mfa',code:recoveryCodes[0]})
+  assert.equal(signedIn.status,200,await signedIn.text())
+  const full=signedIn.headers.get('set-cookie').split(';')[0]
+  const cohort=await post(full,{action:'cohort',id:'pilot-2030',title:'Pilot intake',description:'Verification test intake',
     tracks:['ai-ml'],start:'2026-01-01T00:00:00Z',end:'2099-01-01T00:00:00Z',capacity:5,published:'yes'})
   assert.equal(cohort.status,200,await cohort.text())
-  // A new member registers and is signed in, but unverified.
+  // Public registration stays closed on PostgreSQL deployments as well.
   const email='student-hosted@example.test',password='a-long-student-password'
   const registered=await action({action:'register',workspace:'student',email,password,confirmPassword:password,
     name:'Test Student',phone:'+8801712345678',country:'Bangladesh',username:''})
-  const registeredBody=await registered.text()
-  assert.equal(registered.status,200,registeredBody)
-  const cookie=registered.headers.get('set-cookie').split(';')[0]
+  assert.equal(registered.status,403,(await registered.text())+'')
+  assert.equal(await (await database()).read.get('account',hash(email)),null,'a refused registration writes nothing')
+  // An account whose address is not yet confirmed, created outside the public form, must verify it before applying.
+  const {encode}=await import('../src/identity.mjs')
+  await write(async db=>{
+    await db.set('account',hash(email),{createdAt:Date.now()},email)
+    await db.set('credential',hash(email),await encode(password),email)
+  })
+  const login=await action({action:'password',identifier:email,password})
+  assert.equal(login.status,200,await login.text())
+  const cookie=login.headers.get('set-cookie').split(';')[0]
   const application={action:'apply',cohort:'pilot-2030',track:'ai-ml',second:'',third:'',name:'Test Student',school:'Test University',
     skills:'Python',statement:'I want to learn.',hours:'10',consent:'yes',mode:'submit'}
   const blocked=await post(cookie,application)

@@ -71,18 +71,14 @@ test('Legacy classification runs twice without overwriting accounts or existing 
     }
   }
 })
-test('Both locales require a choice, and the sign-in tab carries forward a changeable selection',async()=>{
+test('Registration is closed on the public site: the sign-up address leads to the single sign-in page without workspace choices',async()=>{
   for(const prefix of ['','/bn']){
-    const blank=await get(prefix+'/signup')
-    assert.equal((blank.match(/name="workspace"/g)||[]).length,4)
-    assert.doesNotMatch(blank,/name="workspace"[^>]*checked/)
-    for(const [key,path] of Object.entries(choices)){
-      const target=prefix+'/signup?next='+encodeURIComponent(path)
-      assert.ok((await get(prefix+path)).includes('href="'+target+'"'))
-      const page=await get(target)
-      assert.ok(page.includes('name="workspace" value="'+key+'" required checked'))
-      assert.equal((page.match(/name="workspace"[^>]*checked/g)||[]).length,1)
-    }
+    const res=await fetch(base+prefix+'/signup',{redirect:'manual'})
+    assert.equal(res.status,308)
+    assert.ok(res.headers.get('location').endsWith(prefix+'/login'))
+    const page=await get(prefix+'/signup')
+    assert.match(page,/<h1>(?:Research Lab Member Portal|রিসার্চ ল্যাব সদস্য পোর্টাল)<\/h1>/)
+    assert.doesNotMatch(page,/name="workspace"|data-action="register"|href="[^"]*\/signup/)
   }
 })
 test('Missing, malformed or extra workspaces cannot create a partial identity',async()=>{

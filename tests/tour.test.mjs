@@ -11,8 +11,15 @@ test('Hosted sample journey stays separate from live account access',async()=>{
   let cookie=''
   const post=(move,data={})=>fetch(base+'/actions',{method:'POST',headers:{'Content-Type':'application/json','x-ai4bd':'1',cookie},body:JSON.stringify({action:'tour',move,...data})})
   try{
-    assert.match(await (await fetch(base+'/portals')).text(),/Create an account/)
-    assert.match(await (await fetch(base+'/signup')).text(),/Create your account/)
+    // No public registration on a hosted deployment: both former addresses show the single sign-in page.
+    for(const path of ['/portals','/signup']){
+      const res=await fetch(base+path,{redirect:'manual'})
+      assert.equal(res.status,308)
+      const page=await (await fetch(base+path)).text()
+      assert.match(page,/<h1>(?:Research Lab Member Portal|রিসার্চ ল্যাব সদস্য পোর্টাল)<\/h1>/)
+      assert.match(page,/no public registration|পাবলিক নিবন্ধন নেই/)
+      assert.doesNotMatch(page,/data-action="register"|Create (?:an |your )account/)
+    }
     assert.equal((await post('5')).status,409)
     for (const prefix of ['', '/bn']) {
       for (const role of ['student','instructor','business','admin']) {
@@ -35,8 +42,8 @@ test('Hosted sample journey stays separate from live account access',async()=>{
     }
     const read=async path=>(await fetch(base+path,{headers:{cookie}})).text()
     assert.match(await read('/tour/student'),/Sample certificate/)
-    assert.match(await read('/admin'),/Admin sign in/)
-    assert.match(await read('/student'),/Student sign in/)
+    assert.match(await read('/admin'),/<h1>Research Lab Member Portal<\/h1>/)
+    assert.match(await read('/student'),/<h1>Research Lab Member Portal<\/h1>/)
     assert.equal((await post('reset')).status,200)
     assert.equal((await fetch(base+'/tour/other')).status,404)
   }finally{server.close()}

@@ -16,6 +16,10 @@ import {
   configurationProblems,
 } from './db.mjs'
 import { requiresClaim } from './identity.mjs'
+import { labAction } from './lab-actions.mjs'
+import { storeFile, readFile } from './lab-files.mjs'
+import { labRole, kinds } from './lab-data.mjs'
+import { maxBytes, storageMode } from './storage.mjs'
 import { catalog, roleFor, base } from './catalog.mjs'
 import { assistantState } from './assistant.mjs'
 import { release } from './release.mjs'
@@ -26,6 +30,7 @@ import { portal } from './portal.mjs'
 import { reminders } from './reminders.mjs'
 import { perform } from './actions.mjs'
 import {memberShell} from './member-shell.mjs'
+import { labRoute } from './lab-pages.mjs'
 import { frame, page, section, button, empty, esc } from './ui.mjs'
 import { advanceTour, tourStep } from './tour.mjs'
 const migrations = new Map(
@@ -45,6 +50,10 @@ const migrations = new Map(
     '/fellowships': '/programs',
     '/partner': '/partners',
     '/programmes': '/programs',
+  // Registration and the public portal chooser are closed: one private sign-in page remains.
+  '/signup': '/login',
+  '/portals': '/login',
+  '/lab/settings': '/account/security',
   }),
 )
 const oldPages = new Map([
@@ -62,6 +71,9 @@ const privatePaths = [
   '/dashboard',
   '/preferences',
   '/admin',
+  '/login',
+  '/lab',
+  '/files',
   '/application/status',
   '/search',
 ]
@@ -90,14 +102,10 @@ export function secure(res) {
   )
   res.setHeader('Cache-Control', 'private, no-store')
 }
-async function payload(req) {
-  const limit = 128 * 1024
-  check(
-    req.headers['content-type']?.split(';')[0] === 'application/json' &&
-      req.headers['x-ai4bd'] === '1',
-    'Use an AI4BD form.',
-    415,
-  )
+// Every state-changing request must come from this site with the application's
+// marker header. Shared by the JSON actions and the file upload endpoint.
+function sameOrigin(req) {
+  check(req.headers['x-ai4bd'] === '1', 'Use an AI4BD form.', 415)
   const origin = req.headers.origin
   if (origin)
     check(
@@ -112,6 +120,15 @@ async function payload(req) {
     'Use the form on this site.',
     403,
   )
+}
+async function payload(req) {
+  const limit = 128 * 1024
+  check(
+    req.headers['content-type']?.split(';')[0] === 'application/json',
+    'Use an AI4BD form.',
+    415,
+  )
+  sameOrigin(req)
   check(
     !(Number(req.headers['content-length']) > limit),
     'Request too large.',
@@ -162,7 +179,7 @@ export function secretMatches(presented, configured) {
 // act as credentials (certificate codes) never reach the log stream.
 export function routeLabel(path) {
   return path.replace(
-    /^\/(verify|workspace|student|teaching|business|apply|projects|events)\/[^/]+/,
+    /^\/(verify|workspace|student|teaching|business|apply|projects|events|lab|files|admin)\/[^/]+/,
     (_, prefix) => '/' + prefix + '/:id',
   )
 }
@@ -195,7 +212,7 @@ async function route(req, res, requestId) {
     routePath = path
     const l = (a, b) => (bn ? b : a)
     if (req.method === 'POST')
-      check(path === '/actions', 'Unknown action.', 404)
+      check(path === '/actions' || path === '/files', 'Unknown action.', 404)
     else
       check(['GET', 'HEAD'].includes(req.method), 'Method not supported.', 405)
     if (migrations.has(path)) {
@@ -209,7 +226,7 @@ async function route(req, res, requestId) {
       return send(
         200,
         indexed
-          ? 'User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /actions\nSitemap: ' +
+          ? 'User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /actions\nDisallow: /lab\nDisallow: /files\nDisallow: /login\nSitemap: ' +
               cfg.site +
               '/sitemap.xml\n'
           : 'User-agent: *\nDisallow: /\n',
@@ -251,6 +268,8 @@ async function route(req, res, requestId) {
         emailNotifications: canMail ? 'configured' : 'in-app',
         // Reports configuration only. The provider endpoint and key never leave the server.
         assistant: assistantState(),
+        // Where private uploads are kept; no endpoints or keys are revealed.
+        fileStorage: storageMode,
         schema,
         schemaVersion,
         release: release.sha ? release.sha.slice(0, 7) : null,
@@ -282,6 +301,17 @@ async function route(req, res, requestId) {
     const acc = session && (await db.get('session', hash(session)))
     let user = acc && acc.expires > Date.now() ? acc.owner : ''
     if(user && acc.unverified && await requiresClaim(db,user))user=''
+    // A suspended or archived intern loses access at once, including live sessions.
+    if(user){
+      const intern=await db.get(kinds.student,hash(user))
+      if(intern&&intern.status!=='Active'){
+        user=''
+        await write(tx=>tx.del('session',hash(session))).catch(()=>{})
+      }
+    }
+    // Restricted sessions until the mandatory step is completed.
+    const gate=!user?'':acc.mustChange?'password':acc.mfaRequired?'mfa':acc.mfaPending?'pending':''
+    const allowed={password:['changePassword','logout','logoutAll'],mfa:['lab.mfaSetup','lab.mfaConfirm','changePassword','logout','logoutAll'],pending:['mfa','logout','logoutAll']}
     const ip = String(
       (process.env.VERCEL && req.headers['x-forwarded-for']) ||
         req.socket?.remoteAddress ||
@@ -290,12 +320,33 @@ async function route(req, res, requestId) {
       .split(',')[0]
       .trim()
     const onboarding=!!(user && acc.onboarding)
+    if (req.method === 'POST' && path === '/files') {
+      sameOrigin(req)
+      check(user&&!gate,'Sign in to continue.',401)
+      const header=(name)=>{try{return decodeURIComponent(String(req.headers[name]||''))}catch{return ''}}
+      const purpose=header('x-file-purpose'),student=header('x-file-student')
+      check(['photo','document','evidence'].includes(purpose),'Invalid upload.',400)
+      check(purpose!=='photo'||!student,'Invalid upload.',400)
+      let size=0
+      const chunks=[]
+      for await(const chunk of req){
+        size+=chunk.length
+        check(size<=maxBytes,'Files must be smaller than 4 MB.',413)
+        chunks.push(chunk)
+      }
+      const name=header('x-file-name').slice(0,140)
+      const stored=await write(db=>storeFile(db,user,{name,bytes:Buffer.concat(chunks),declared:req.headers['content-type']||'',purpose,student,title:header('x-file-title').slice(0,160),category:header('x-file-category').slice(0,60)}))
+      return json(200,{ok:true,...stored})
+    }
     if (req.method === 'POST') {
       const data = await payload(req)
       // Only the action name is retained for access logs; never the payload.
       actionName = /^[a-z.]{1,30}$/.test(data.action || '') ? data.action : ''
       if(onboarding)check(['details','logout','logoutAll'].includes(data.action),'Complete your profile first.',403)
+      if(gate)check(allowed[gate].includes(data.action),gate==='password'?'Set a new password to continue.':gate==='mfa'?'Set up multi-factor authentication to continue.':'Finish signing in to continue.',403)
       if (data.action === 'tour') return json(200, advanceTour(data,req,res,live))
+      if(typeof data.action==='string'&&data.action.startsWith('lab.'))
+        return json(200,await labAction(data,{user,session,db}))
       const output = await perform(data, {
         onboarding,
         user,
@@ -319,6 +370,25 @@ async function route(req, res, requestId) {
     if(onboarding && !['/account/profile','/privacy','/terms'].includes(path)){
       res.writeHead(303,{Location:(bn?'/bn':'')+'/account/profile'})
       return res.end()
+    }
+    const open=['/account/security','/privacy','/terms']
+    if((gate==='password'||gate==='mfa')&&!open.includes(path)){
+      res.writeHead(303,{Location:'/account/security'+(gate==='mfa'?'?mfa=1':'?required=1')})
+      return res.end()
+    }
+    if(gate==='pending'&&path!=='/login'){
+      res.writeHead(303,{Location:'/login?mfa=1'})
+      return res.end()
+    }
+    // Private files: the ownership check happens before any byte is read.
+    const file=path.match(/^\/files\/(FILE-[A-F0-9]{12})$/)
+    if(file){
+      const data=await readFile(db,user,file[1])
+      res.setHeader('Content-Type',data.type)
+      res.setHeader('Content-Length',data.bytes.length)
+      res.setHeader('Content-Disposition',(data.type.startsWith('image/')?'inline':'attachment')+'; filename="'+data.name.replace(/[^\w.-]/g,'_')+'"')
+      res.setHeader('Content-Security-Policy',"default-src 'none'; sandbox")
+      return res.end(req.method==='HEAD'?undefined:data.bytes)
     }
     const [cat, role] = await Promise.all([catalog(db), roleFor(db, user)])
     if (path === '/sitemap.xml') {
@@ -352,11 +422,14 @@ async function route(req, res, requestId) {
       // Hosted deployments without storage render static content; say so honestly.
       storageUnavailable: live && !enabled,
       unverified: !!(user && acc.unverified),
+      gate,
+      labRole: await labRole(db, user),
       private:
         path.startsWith('/tour/') ||
         privatePaths.includes(path) ||
         path.startsWith('/apply/') ||
         path.startsWith('/workspace/') ||
+        path.startsWith('/lab') ||
         oldPages.has(path),
     }
     if (oldPages.has(path)) {
@@ -379,7 +452,7 @@ async function route(req, res, requestId) {
         ),
       )
     }
-    const p = (await portal(c)) || (await publicView(c))
+    const p = (await portal(c)) || (path.startsWith('/lab') ? await labRoute(c) : null) || (await publicView(c))
     check(p, 'This page could not be found.', 404)
     if (enabled && req.method === 'GET') {
       const event = cat.tracks.some((t) => t.href === path)

@@ -1,8 +1,9 @@
 import {
   cfg,
+  practice,
+  HTTPError,
   canSign,
   enabled,
-  practice,
   canMail,
   check,
   hash,
@@ -11,7 +12,6 @@ import {
   write,
   notify,
   flush,
-  HTTPError,
 } from './db.mjs'
 import {
   catalog,
@@ -96,6 +96,9 @@ const lazy = (load) => {
   return () => (pending ||= Promise.resolve().then(load))
 }
 export async function perform(d, c) {
+  // Invitation-only policy first: it does not depend on storage availability.
+  if (d.action === 'register' && !practice)
+    throw new HTTPError('Accounts are created by the administrator for invited candidates only.', 403)
   check(
     enabled,
     'Online storage is unavailable. Contact our team by email.',
@@ -114,7 +117,7 @@ export async function perform(d, c) {
   const opt = (k, n) => val(k, n, false)
   const consent = () =>
     check(d.consent === 'yes', 'Confirm your consent before submitting.')
-  if (['register','password','changePassword','code','verify'].includes(action))
+  if (['register','password','changePassword','code','verify','mfa'].includes(action))
     return authenticate(d,c,quota,mail)
   if (action==='assist.lesson'||action==='assist.draft')
     return assist(d,{user,val,quota,count:(event)=>c.db?.count(event)})

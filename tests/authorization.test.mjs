@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { isolatedDatabase, resetDatabase } from './helpers/database.mjs'
+import { enrolMfa } from './helpers/mfa.mjs'
 
 // Negative authorization tests. Every sensitive operation is refused on the
 // server for the wrong identity, the wrong role or the wrong organisation,
@@ -60,7 +61,9 @@ async function login(email) {
   })
   const challenge = await post({ action: 'code', email, intent: 'recovery' })
   await post({ action: 'verify', email, challenge: challenge.challenge, code: challenge.devCode, newPassword: password, confirmPassword: password })
-  return (await post({ action: 'password', identifier: email, password })).sid
+  const signedIn = await post({ action: 'password', identifier: email, password })
+  if (email === env.ADMIN_EMAIL) await enrolMfa(post, signedIn.sid)
+  return signedIn.sid
 }
 const { write } = await import('../src/db.mjs')
 const db = (await database()).read
