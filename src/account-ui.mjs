@@ -64,7 +64,7 @@ export async function security(c,recovery=false){
       <p>${l('Use your registered or invited email address. Resetting signs you out on every device.','নিবন্ধিত বা আমন্ত্রণ পাওয়া ইমেইল দিন। রিসেট করলে সব ডিভাইস থেকে সাইন আউট হবে।')}</p>
       ${link(withReturn('/login',target),l('Back to sign in','লগইনে ফিরুন'))}</div><div>${body}</div></div>`,'','auth-section'))
   }
-  const [credential,sessions]=await Promise.all([c.db.get('credential',hash(c.user)),c.db.list('session',c.user)])
+  const [credential,sessions,account]=await Promise.all([c.db.get('credential',hash(c.user)),c.db.list('session',c.user),c.db.get('account',hash(c.user))])
   const title=l('Security','নিরাপত্তা')
   const current=credential?field('password',l('Current password','বর্তমান পাসওয়ার্ড'),'','password',true,'autocomplete="current-password" maxlength="256"'):''
   const body=panel(credential?l('Change password','পাসওয়ার্ড পরিবর্তন করুন'):l('Set a password','পাসওয়ার্ড সেট করুন'),
@@ -72,10 +72,22 @@ export async function security(c,recovery=false){
       passwordFields(c),l('Save password & sign out','পাসওয়ার্ড সেভ করে সাইন আউট করুন'))+
       link('/forgot-password',l('Forgot password?','পাসওয়ার্ড ভুলে গেছেন?')))
   const count=sessions.filter(s=>s.expires>Date.now()).length
+  // Email verification: a single-use code proves ownership of the address. On
+  // hosted deployments it is required before applications and enrolment.
+  const verified=!!account?.verifiedAt
+  const verifiedNote=c.params.get('verified')==='1'?note(l('Your email address is verified.','আপনার ইমেইল ঠিকানা যাচাই করা হয়েছে।')):''
+  const status='<p><strong>'+esc(c.user)+'</strong><br>'+l(verified?'Verified':'Not verified yet',verified?'যাচাই করা হয়েছে':'এখনও যাচাই হয়নি')+'</p>'
+  const unavailable=!verified&&!canRecover?note(l('Email verification is unavailable on this deployment. Contact the programme team.','এই ডিপ্লয়মেন্টে ইমেইল যাচাই করা যাচ্ছে না। প্রোগ্রাম দলের সঙ্গে যোগাযোগ করুন।')):''
+  const verifyForm=!verified&&canRecover
+    ?'<p>'+l('Applications and enrolment need a verified email address. We send a single-use code to your address.','আবেদন ও ভর্তির জন্য যাচাইকৃত ইমেইল প্রয়োজন। আপনার ঠিকানায় একবার ব্যবহারযোগ্য কোড পাঠানো হবে।')+'</p>'+
+      form('code',hidden('intent','verification'),l('Send verification code','যাচাই কোড পাঠান'))+
+      verifyBlock(c,'/account/security?verified=1',l('Verify email','ইমেইল যাচাই করুন'),hidden('intent','verification'))
+    :''
+  const email=panel(l('Email address','ইমেইল ঠিকানা'),verifiedNote+status+unavailable+verifyForm)
   return page(title,section('',`<h1>${title}</h1><div class="account-grid"><div>${body}</div><div>
     ${panel(l('Account and devices','অ্যাকাউন্ট ও ডিভাইস'),'<p>'+l('Active sessions: ','সক্রিয় সেশন ')+count+'</p><p>'+
       l('Changing your password signs you out on all devices.','পাসওয়ার্ড পরিবর্তন করলে সব ডিভাইস থেকে সাইন আউট হবে।')+'</p>'+
-      form('logoutAll','',l('Sign out on all devices','সব ডিভাইস থেকে সাইন আউট করুন'),'mini confirm'))}</div></div>`))
+      form('logoutAll','',l('Sign out on all devices','সব ডিভাইস থেকে সাইন আউট করুন'),'mini confirm'))}${email}</div></div>`))
 }
 export async function profilePage(c){
   if(c.onboarding)return page('Complete registration',section('',`<div class="split formpage lp-login">

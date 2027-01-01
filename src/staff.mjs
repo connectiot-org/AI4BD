@@ -228,6 +228,8 @@ async function reporting(db) {
     inquiry_saved: 'Enquiries',
     subscription_confirmed: 'Confirmed subscriptions',
     project_view: 'Project pages viewed',
+    assistant_reply: 'Assistant replies',
+    assistant_failure: 'Assistant failures',
   }
   const sum = (k) => counts.reduce((n, row) => n + (row[k] || 0), 0)
   const submitted = applications.filter((a) => a.submitted).length

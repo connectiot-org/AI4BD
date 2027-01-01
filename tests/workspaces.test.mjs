@@ -6,8 +6,9 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
 const dir=mkdtempSync(join(tmpdir(),'ai4bd-workspaces-'))
-const pg=process.env.AI4BD_TEST_PG==='1'?process.env.DATABASE_URL:''
-if(pg)assert.match(pg,/^postgres(?:ql)?:\/\/test@127\.0\.0\.1:\d+\/postgres$/)
+import {isolatedDatabase,resetDatabase} from './helpers/database.mjs'
+const pg=isolatedDatabase()
+if(pg)await resetDatabase(pg)
 const root='workspace-owner@example.test'
 Object.assign(process.env,{DATABASE_URL:pg,NODE_ENV:'test',AI4BD_HOSTED:'',VERCEL:'',
   DB_FILE:join(dir,'test.db'),ADMIN_EMAIL:root,MAIL_FROM:'',RESEND_API_KEY:'',DEMO_DATA:'false'})

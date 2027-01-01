@@ -2,7 +2,7 @@ import {returnPath,withReturn} from './return-path.mjs'
 import {isWorkspace, registrationDestination, workspaceForPath} from './workspaces.mjs'
 import { scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import { cfg, canSign, canRecover, canMail, check, hash, token, otp, write, deliver, practice, neonLogin, database } from './db.mjs'
+import { cfg, canSign, canRecover, canMail, check, hash, token, otp, write, deliver, practice, neonLogin, database, live } from './db.mjs'
 import { sendNeonCode, verifyNeonCode } from './neon-login.mjs'
 
 export const occupations = ['Student','Professional','Researcher','Educator','Other']
@@ -68,6 +68,15 @@ export async function updateUsername(db,user,value){
 }
 export async function requiresClaim(db,email){
   return email===cfg.admin||await db.assignedAddress(email)
+}
+// Identity policy. On hosted deployments, actions that bind AI4BD to a person
+// (an application, an enrolment, an accepted invitation) require an email that
+// has been verified with a single-use code. Local practice has no mail route and
+// is exempt. Staff addresses are additionally protected by requiresClaim().
+export async function requireVerified(db,email){
+  if(!live)return
+  const account=await db.get('account',hash(email))
+  check(account?.verifiedAt,'Verify your email address before you continue. Open Account → Security to send a verification code.',403)
 }
 async function issue(db,email,session,account,next){
   const now=Date.now(),sid=token(32)
@@ -149,10 +158,62 @@ export async function authenticate(d,{user,session,ip},quota,mail){
       return rotate(db,email,fresh,false,'/dashboard')
     })
   }
-  // Only a password recovery request can issue a code. Legacy login challenges are invalid.
-  check(d.action==='verify'||(d.action==='code'&&d.intent==='recovery'),'Sign in with your password. Codes are only for password recovery.')
-  check(canRecover,'Recovery email is unavailable.',503)
-  const email=mail(d.email),key=hash(email)
+  // Codes serve exactly two purposes: recovering a password and verifying the
+  // signed-in member's own email. Legacy login challenges remain invalid.
+  const verifying=d.intent==='verification'
+  check(d.action==='verify'||(d.action==='code'&&(d.intent==='recovery'||verifying)),'Sign in with your password. Codes are only for password recovery.')
+  check(canRecover,verifying?'Email verification is unavailable.':'Recovery email is unavailable.',503)
+  if(verifying)check(user,'Sign in to continue.',401)
+  const email=verifying?user:mail(d.email),key=hash(email)
+  if(verifying&&d.action==='code'){
+    const account=await read.get('account',key)
+    if(account?.verifiedAt)return {ok:true,verified:true}
+    const code=otp(),id=token(18),expires=Date.now()+(neonLogin?300000:600000)
+    await write(async db=>{
+      await db.cleanup()
+      await quota(db,'send:'+ip,40,600000)
+      await quota(db,'otp:'+email,5,600000)
+      for(const old of await db.list('otp',email))await db.del('otp',old.id)
+      await db.set('otp',id,{purpose:'verify-email',tries:0,expires,
+        ...(neonLogin?{provider:'neon'}:{digest:hash(id+code)})},email)
+    })
+    try{
+      if(neonLogin)await sendNeonCode(email)
+      else await deliver(email,'Verify your AI4BD email address','Your verification code is '+code+'. It expires in 10 minutes. Never share it. Ignore this email if you did not request it.',id)
+    }catch(error){
+      await write(db=>db.del('otp',id))
+      throw error
+    }
+    return {ok:true,challenge:id,lifetime:Math.max(0,expires-Date.now()),...(practice&&!canMail?{devCode:code}:{})}
+  }
+  if(verifying){
+    // Confirm the signed-in member's email with a single-use code. No password is involved.
+    const id=String(d.challenge||''),code=String(d.code||'').trim()
+    check(/^[a-f0-9]{36}$/.test(id)&&/^\d{6,8}$/.test(code),invalid,401)
+    const valid=r=>r?.owner===user&&r.purpose==='verify-email'&&r.expires>Date.now()
+    const pending=await read.get('otp',id)
+    check(valid(pending)&&pending.tries<5,invalid,401)
+    if(neonLogin)await verifyNeonCode(id,user,code)
+    const grant=await write(async db=>{
+      const r=await db.get('otp',id)
+      if(!valid(r)||(neonLogin?r.provider!=='neon':r.provider||r.tries>=5))return false
+      if(!neonLogin&&hash(id+code)!==r.digest){
+        await db.set('otp',id,{...r,tries:r.tries+1})
+        return false
+      }
+      await db.del('otp',id)
+      return true
+    })
+    check(grant,invalid,401)
+    return write(async db=>{
+      const account=await db.get('account',key)
+      check(account,'Account unavailable.',401)
+      if(!account.verifiedAt)await db.set('account',key,{...account,verifiedAt:Date.now()},user)
+      if(session){const row=await db.get('session',hash(session));if(row?.owner===user)await db.set('session',row.id,{...row,unverified:false},user)}
+      await db.log(user,'Email address verified','self')
+      return {ok:true,verified:true,path:returnPath(d.next||'/account/security?verified=1')}
+    })
+  }
   if(d.action==='code'){
     const code=otp(),id=token(18),expires=Date.now()+(neonLogin?300000:600000)
     const eligible=await write(async db=>{

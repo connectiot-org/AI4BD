@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { spawnSync } from 'node:child_process'
 const env = process.env
-const pg = env.AI4BD_TEST_PG === '1' ? env.DATABASE_URL : ''
-if (pg)
-  assert.match(pg, /^postgres(?:ql)?:\/\/test@127\.0\.0\.1:\d+\/postgres$/)
+import { isolatedDatabase, resetDatabase } from './helpers/database.mjs'
+const pg = isolatedDatabase()
+if (pg) await resetDatabase(pg)
 Object.assign(env, {
   NODE_ENV: 'test',
   DATABASE_URL: pg,
@@ -16,6 +16,9 @@ Object.assign(env, {
   VERCEL: '',
   MAIL_FROM: 'AI4BD <test@example.test>',
   RESEND_API_KEY: 'mocked-in-this-test',
+  AI4BD_SITE_URL: 'https://example.test',
+  CRON_SECRET: 'test-cron-secret',
+  AI4BD_TEST_LOGS: '1',
 })
 const { default: handler } = await import('../api/site.js')
 const { cfg, practice, close } = await import('../src/db.mjs')
@@ -107,7 +110,61 @@ test('Hosted health probe reflects storage and never returns identities or secre
   assert.equal(response.status,pg?200:503)
   assert.equal(result.storage,pg?'connected':'missing')
   assert.equal(result.authentication,pg?'configured':'unavailable')
-  assert.doesNotMatch(JSON.stringify(result),/postgres:|example\.test|mocked-in-this-test|@/)
+  assert.equal(result.schema,pg?'current':'missing')
+  assert.equal(result.schemaVersion,1)
+  assert.equal(result.assistant,'disabled')
+  // A built checkout reports the 7-character commit; an unbuilt one reports null.
+  assert.ok(result.release===null||/^[a-f0-9]{7}$/.test(result.release))
+  // Required settings that are absent are named, never valued.
+  assert.deepEqual(result.missing,pg?[]:['DATABASE_URL'])
+  assert.doesNotMatch(JSON.stringify(result),/postgres:|example\.test|mocked-in-this-test|test-cron-secret|@/)
+})
+test('Liveness answers without storage and carries no configuration', async()=>{
+  const response=await nativeFetch(address+'/api/site?__route=health/live')
+  assert.equal(response.status,200)
+  assert.deepEqual(Object.keys(await response.json()).sort(),['ok','release'])
+  assert.equal(response.headers.get('cache-control'),'private, no-store')
+})
+test('A hosted site without storage says so instead of presenting empty lists as current', async()=>{
+  for (const [route, text] of [['/apply','temporarily unavailable'],['/bn/apply','সাময়িকভাবে অনুপলব্ধ']]) {
+    const html=await (await nativeFetch(address+'/api/site?__route='+route.slice(1))).text()
+    assert.equal(html.includes('role="status"'),!pg,route)
+    assert.equal(html.includes(text),!pg,route)
+    assert.match(html,/info@ai4bd\.org/)
+  }
+})
+test('The cron worker refuses requests without the configured secret', async()=>{
+  const url=address+'/api/site?__route=api/cron'
+  const denied=await nativeFetch(url,{headers:{authorization:'Bearer wrong-secret'}})
+  assert.equal(denied.status,403)
+  const none=await nativeFetch(url)
+  assert.equal(none.status,403)
+  const allowed=await nativeFetch(url,{headers:{authorization:'Bearer test-cron-secret'}})
+  assert.equal(allowed.status,pg?200:503)
+})
+test('Request logs are structured, correlated and free of credentials', async()=>{
+  const lines=[],original={log:console.log,error:console.error,warn:console.warn}
+  for (const k of ['log','error','warn']) console[k]=(line)=>lines.push(String(line))
+  try {
+    const live=await nativeFetch(address+'/api/site?__route=health/live')
+    const requestId=live.headers.get('x-request-id')
+    assert.match(requestId,/^[a-f0-9-]{36}$/)
+    // Without storage the action fails safely (503); with storage a wrong password is refused (401).
+    const denied=await action({action:'password',identifier:'staff-hosted@example.test',password:'a-wrong-password-value'})
+    assert.equal(denied.status,pg?401:503)
+    await new Promise((r)=>setImmediate(r))
+    const events=lines.map((line)=>JSON.parse(line))
+    const completed=events.find((e)=>e.event==='request'&&e.requestId===requestId)
+    assert.equal(completed.route,'/health/live')
+    assert.equal(completed.status,200)
+    assert.equal(typeof completed.ms,'number')
+    if (pg) assert.ok(events.some((e)=>e.event==='access_denied'&&e.action==='password'&&e.signedIn===false))
+    assert.ok(events.some((e)=>e.level==='info'&&e.event==='request'))
+    // Logs never carry submitted secrets, session cookies or mailbox addresses.
+    for (const line of lines) assert.doesNotMatch(line,/a-wrong-password-value|ai4bd=[a-f0-9]{64}|staff-hosted@example\.test/)
+  } finally {
+    Object.assign(console,original)
+  }
 })
 test('Vercel Postgres aliases work and invalid configuration never enables local fallback',()=>{
   for (const [url,expected] of [['postgresql://sample:fake@db.example.test/app',true],['bad-url',false]]) {
@@ -117,4 +174,55 @@ test('Vercel Postgres aliases work and invalid configuration never enables local
       NEON_AUTH_BASE_URL:'https://auth.example.test/neondb/auth',AI4BD_SITE_URL:'https://example.test'}})
     assert.deepEqual(JSON.parse(child.stdout),[expected,false,expected])
   }
+})
+
+test('Hosted accounts must verify their email with a single-use code before applying (PostgreSQL)', async () => {
+  if (!pg) return
+  const post=(cookie,data)=>nativeFetch(address+'/api/site?__route=actions',{method:'POST',
+    headers:{'X-AI4BD':'1','Content-Type':'application/json',cookie},body:JSON.stringify(data)})
+  const page=async(cookie,route)=>(await nativeFetch(address+'/api/site?__route='+route,{headers:{cookie}})).text()
+  // The administrator from the first test opens an intake.
+  const admin=await action({action:'password',identifier:'staff-hosted@example.test',password:'hosted test recovery pass'})
+  const adminCookie=admin.headers.get('set-cookie').split(';')[0]
+  const cohort=await post(adminCookie,{action:'cohort',id:'pilot-2030',title:'Pilot intake',description:'Verification test intake',
+    tracks:['ai-ml'],start:'2026-01-01T00:00:00Z',end:'2099-01-01T00:00:00Z',capacity:5,published:'yes'})
+  assert.equal(cohort.status,200,await cohort.text())
+  // A new member registers and is signed in, but unverified.
+  const email='student-hosted@example.test',password='a-long-student-password'
+  const registered=await action({action:'register',workspace:'student',email,password,confirmPassword:password,
+    name:'Test Student',phone:'+8801712345678',country:'Bangladesh',username:''})
+  const registeredBody=await registered.text()
+  assert.equal(registered.status,200,registeredBody)
+  const cookie=registered.headers.get('set-cookie').split(';')[0]
+  const application={action:'apply',cohort:'pilot-2030',track:'ai-ml',second:'',third:'',name:'Test Student',school:'Test University',
+    skills:'Python',statement:'I want to learn.',hours:'10',consent:'yes',mode:'submit'}
+  const blocked=await post(cookie,application)
+  assert.equal(blocked.status,403)
+  assert.match((await blocked.json()).message,/Verify your email/)
+  assert.match(await page(cookie,'dashboard'),/verify-note/)
+  const security=await page(cookie,'account/security')
+  assert.match(security,/data-action="code"/)
+  assert.match(security,/name="intent" value="verification"/)
+  // Request a code, confirm it, then the same code cannot be reused.
+  const sent=await post(cookie,{action:'code',intent:'verification'})
+  const sentBody=await sent.text()
+  assert.equal(sent.status,200,sentBody)
+  const challenge=JSON.parse(sentBody).challenge
+  const mail=captured.at(-1).text
+  assert.match(mail,/verification code/i)
+  const code=mail.match(/\b[0-9]{8}\b/)[0]
+  const confirmed=await post(cookie,{action:'verify',intent:'verification',challenge,code,next:'/dashboard'})
+  const confirmedBody=await confirmed.text()
+  assert.equal(confirmed.status,200,confirmedBody)
+  assert.equal(JSON.parse(confirmedBody).verified,true)
+  const replay=await post(cookie,{action:'verify',intent:'verification',challenge,code})
+  assert.equal(replay.status,401)
+  assert.doesNotMatch(await page(cookie,'dashboard'),/verify-note/)
+  assert.match(await page(cookie,'account/security'),/data-verified|Verified/)
+  assert.doesNotMatch(await page(cookie,'account/security'),/data-action="code"/)
+  // With a verified address the application is accepted exactly once.
+  const accepted=await post(cookie,application)
+  const acceptedBody=await accepted.text()
+  assert.equal(accepted.status,200,acceptedBody)
+  assert.ok(JSON.parse(acceptedBody).ref)
 })

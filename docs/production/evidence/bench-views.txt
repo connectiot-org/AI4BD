@@ -1,0 +1,6 @@
+{"tree":"/tmp/before-tree","views":300,"writes":60,"seconds":"0.78","perSecond":"461.1","viewP50":"522","viewP95":"648","viewMax":"660"}
+{"tree":"/home/z/projects/draft-26f80adc-9e40-4df9-bf10-f3ac17fee7d4/AI4BD","views":300,"writes":60,"seconds":"0.61","perSecond":"588.0","viewP50":"494","viewP95":"519","viewMax":"522"}
+{"tree":"/tmp/before-tree","views":300,"writes":60,"seconds":"0.78","perSecond":"459.7","viewP50":"526","viewP95":"650","viewMax":"662"}
+{"tree":"/home/z/projects/draft-26f80adc-9e40-4df9-bf10-f3ac17fee7d4/AI4BD","views":300,"writes":60,"seconds":"0.58","perSecond":"616.8","viewP50":"472","viewP95":"503","viewMax":"506"}
+{"tree":"/tmp/before-tree","views":300,"writes":60,"seconds":"0.81","perSecond":"444.0","viewP50":"540","viewP95":"679","viewMax":"691"}
+{"tree":"/home/z/projects/draft-26f80adc-9e40-4df9-bf10-f3ac17fee7d4/AI4BD","views":300,"writes":60,"seconds":"0.58","perSecond":"622.9","viewP50":"447","viewP95":"492","viewMax":"495"}

@@ -6,9 +6,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 const env = process.env,
   folder = mkdtempSync(join(tmpdir(), 'ai4bd-portal-test-'))
-const pg = env.AI4BD_TEST_PG === '1' ? env.DATABASE_URL : ''
-if (pg)
-  assert.match(pg, /^postgres(?:ql)?:\/\/test@127\.0\.0\.1:\d+\/postgres$/)
+import { isolatedDatabase, resetDatabase } from './helpers/database.mjs'
+const pg = isolatedDatabase()
+if (pg) await resetDatabase(pg)
 Object.assign(env, {
   NODE_ENV: 'test',
   AI4BD_HOSTED: '',

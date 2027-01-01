@@ -13,10 +13,27 @@ export const icon = (name, w = 20) =>
   `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${icons[name] || ''}</svg>`
 export const image = (id, alt = '', lazy = true) =>
   `<img src="/assets/images/${esc(id)}.jpg" alt="${esc(alt)}" ${lazy ? 'loading="lazy"' : 'fetchpriority="high"'}>`
-export const button = (href, label, style = '', i = 'arrow-up-right') =>
-  `<a class="btn ${style}" href="${esc(href)}">${esc(label)}${i ? icon(i, 18) : ''}</a>`
-export const link = (href, label) =>
-  `<a class="arrowlink" href="${esc(href)}">${esc(label)} ${icon('arrow-right', 18)}</a>`
+// Stored URLs are validated when saved; this render-time check is the backstop
+// for records written by other tools or restored from old revisions. Anything
+// that is not HTTPS, site-relative, a fragment or a mail link becomes inert.
+export const safeUrl = (href) => {
+  const value = String(href ?? '').trim()
+  return /^(https:\/\/[^\s/]+|\/(?!\/)|#[\w-]*$|mailto:)/i.test(value) && !/[\s"']/.test(value)
+    ? value
+    : ''
+}
+export const button = (href, label, style = '', i = 'arrow-up-right') => {
+  const url = safeUrl(href)
+  return url
+    ? `<a class="btn ${style}" href="${esc(url)}">${esc(label)}${i ? icon(i, 18) : ''}</a>`
+    : `<span class="btn ${style}">${esc(label)}</span>`
+}
+export const link = (href, label) => {
+  const url = safeUrl(href)
+  return url
+    ? `<a class="arrowlink" href="${esc(url)}">${esc(label)} ${icon('arrow-right', 18)}</a>`
+    : `<span class="arrowlink">${esc(label)}</span>`
+}
 export const kicker = (text) => `<span class="kicker">${esc(text)}</span>`
 export const intro = (t, title, summary = '', action = '', img = '') =>
   `<section class="intro ${img ? 'visual' : ''}"><div class="wrap split"><div>${kicker(t)}<h1>${esc(title)}</h1><p>${esc(summary)}</p>${action ? '<div class="buttons">' + action + '</div>' : ''}</div>${img ? '<figure>' + image(img, '', false) + '</figure>' : ''}</div></section>`
@@ -237,12 +254,17 @@ export function frame(c, p) {
       : ''
   const index = cfg.index && cfg.site && !c.private && !p.status
   const canonical = esc(cfg.site + (bn ? '/bn' : '') + path)
+  // A hosted site without storage still renders static content. Say so instead of
+  // presenting empty lists as if they were the current intakes and courses.
+  const storageNotice = c.storageUnavailable
+    ? `<div class="locale-note storage-notice" role="status"><div class="wrap">${l('Some live information, including intakes, courses and applications, is temporarily unavailable. Please try again later or write to ', 'কিছু সরাসরি তথ্য — ব্যাচ, কোর্স ও আবেদন — সাময়িকভাবে অনুপলব্ধ। পরে আবার চেষ্টা করুন বা ')}<a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>${l('.', '‑এ যোগাদান করুন।')}</div></div>`
+    : ''
   const body = c.member ?
     `<header class="member-header"><div class="wrap navbar">${brand}<div class="member-id"><span>${esc(user)}</span><a data-language href="${langurl}">${bn?'EN':'বাংলা'}</a></div></div></header><main id="main">${p.body}</main>` :
     strip +
     `<header><div class="wrap navbar">${brand}<nav id="mainnav" aria-label="Main">${nav}<a class="mobonly" href="/portals">${l("Portals","পোর্টাল")}</a><a class="mobonly" href="/apply">${apply}</a><a class="mobonly" href="/dashboard">${l('Applicant portal', 'ড্যাশবোর্ড')}</a></nav>
  <div class="tools"><a class="onlyicon" aria-label="Search" href="/search">${icon('search', 20)}</a><a class="lang" data-language href="${langurl}">${bn ? 'EN' : 'বাংলা'}</a><a class="onlyicon account" aria-label="${user ? l('My dashboard','আমার ড্যাশবোর্ড') : l('Sign in or create an account','লগইন অথবা নিবন্ধন')}" href="${user ? '/dashboard' : '/portals'}">${icon(user ? 'layout-dashboard' : 'user-round')}<span>${user ? l('Dashboard','ড্যাশবোর্ড') : l('Sign in','লগইন')}</span></a>${button('/apply', apply, 'compact')}<button aria-label="Menu" class="onlyicon mobile" aria-expanded="false" aria-controls="mainnav">${icon('menu', 24)}</button></div></div></header>
- <main id="main">${bn && path !== '/' ? '<div class="locale-note"><div class="wrap">কিছু তথ্য ও ফর্মের ইংরেজি সংস্করণ দেখানো হচ্ছে।</div></div>' : ''}${p.body}</main>
+ <main id="main">${storageNotice}${bn && path !== '/' ? '<div class="locale-note"><div class="wrap">কিছু তথ্য ও ফর্মের ইংরেজি সংস্করণ দেখানো হচ্ছে।</div></div>' : ''}${p.body}</main>
  <footer><div class="wrap"><div class="footlinks"><div>${brand}<p>${l('AI education, applied research and career development for Bangladesh.', 'বাংলাদেশের জন্য এআই শিক্ষা, গবেষণা ও ক্যারিয়ার উন্নয়ন।')}</p><a href="/portals">${l("Member portals","সদস্য পোর্টাল")}</a><a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a></div>
  ${[
    [l('Explore', 'অন্বেষণ'), [0, 0], ['courses'], [1, 0], [2, 0], [2, 3], [2, 4]],
@@ -267,5 +289,5 @@ export function frame(c, p) {
       p.title +
         ` — AI4BD Accelerate and ${labName}. AI education and research for Bangladesh.`,
   )
-  return `<!doctype html><html lang="${bn ? 'bn' : 'en-GB'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(p.title)} | AI4BD</title><meta name="description" content="${description}"><meta name="robots" content="${index ? 'index,follow' : 'noindex,nofollow'}"><meta name="theme-color" content="#801323"><meta property="og:title" content="${esc(p.title)} | AI4BD"><meta property="og:description" content="${description}">${cfg.site && !c.private ? `<link rel="canonical" href="${canonical}"><link rel="alternate" hreflang="en" href="${esc(cfg.site + path)}"><link rel="alternate" hreflang="bn" href="${esc(cfg.site + '/bn' + path)}"><meta property="og:image" content="${esc(cfg.site)}/assets/images/${path.startsWith('/research') ? 'lab' : 'seminar'}.jpg">` : ''}<link rel="icon" href="/assets/images/favicon.svg"><link rel="stylesheet" href="/assets/site.css">${path.startsWith('/learn')||path==='/programs/ai-marketing'||c.private?'<link rel="stylesheet" href="/assets/courses.css">':''}<script defer src="/assets/client.js"></script>${c.private ? '<link rel="stylesheet" href="/assets/portal.css"><script defer src="/assets/portal.js"></script>' : ""}${path === '/' ? '<script defer src="/assets/field.js"></script>' : ''}${path === '/learn/bangla-ai-simulator' ? '<script defer src="/assets/simulator.js"></script>' : ''}</head><body class="${path.startsWith('/research') ? 'lab' : ''}"><a class="skip" href="#main">Skip to content</a>${bn ? body.replace(/(?<!data-language )(href|action)="\/(?!assets\/|bn\/|\/|actions)/g, '$1="/bn/') : body}<noscript>Enable JavaScript to use forms and interactive controls.</noscript></body></html>`
+  return `<!doctype html><html lang="${bn ? 'bn' : 'en-GB'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(p.title)} | AI4BD</title><meta name="description" content="${description}"><meta name="robots" content="${index ? 'index,follow' : 'noindex,nofollow'}"><meta name="theme-color" content="#801323"><meta property="og:title" content="${esc(p.title)} | AI4BD"><meta property="og:description" content="${description}">${cfg.site && !c.private && !p.status ? `<link rel="canonical" href="${canonical}"><link rel="alternate" hreflang="en" href="${esc(cfg.site + path)}"><link rel="alternate" hreflang="bn" href="${esc(cfg.site + '/bn' + path)}"><meta property="og:image" content="${esc(cfg.site)}/assets/images/${path.startsWith('/research') ? 'lab' : 'seminar'}.jpg">` : ''}<link rel="icon" href="/assets/images/favicon.svg"><link rel="stylesheet" href="/assets/site.css">${path.startsWith('/learn')||path==='/programs/ai-marketing'||c.private?'<link rel="stylesheet" href="/assets/courses.css">':''}<script defer src="/assets/client.js"></script>${c.private ? '<link rel="stylesheet" href="/assets/portal.css"><script defer src="/assets/portal.js"></script>' : ""}${path === '/' ? '<script defer src="/assets/field.js"></script>' : ''}${path === '/learn/bangla-ai-simulator' ? '<script defer src="/assets/simulator.js"></script>' : ''}</head><body class="${path.startsWith('/research') ? 'lab' : ''}"><a class="skip" href="#main">Skip to content</a>${bn ? body.replace(/(?<!data-language )(href|action)="\/(?!assets\/|bn\/|\/|actions)/g, '$1="/bn/') : body}<noscript>Enable JavaScript to use forms and interactive controls.</noscript></body></html>`
 }

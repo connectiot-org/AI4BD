@@ -46,6 +46,18 @@ function validHttps(address) {
 export const neonLogin = !practice && !canMail && validHttps(e.NEON_AUTH_BASE_URL) && validHttps(cfg.site)
 export const canSign = enabled
 export const canRecover = enabled && (practice || canMail || neonLogin)
+// Configuration contract for hosted deployments. Only variable NAMES are listed,
+// never values, so the result is safe to publish from the readiness endpoint.
+export function configurationProblems({ hosted = live } = {}) {
+  const problems = []
+  if (!validPg && !practice) problems.push('DATABASE_URL')
+  if (hosted && !cfg.admin) problems.push('ADMIN_EMAIL')
+  if (hosted && !validHttps(cfg.site)) problems.push('AI4BD_SITE_URL')
+  if (Boolean(e.RESEND_API_KEY) !== Boolean(e.MAIL_FROM)) problems.push('RESEND_API_KEY+MAIL_FROM')
+  if (e.NEON_AUTH_BASE_URL && !neonLogin && !validHttps(e.NEON_AUTH_BASE_URL)) problems.push('NEON_AUTH_BASE_URL')
+  if (hosted && !cfg.cron) problems.push('CRON_SECRET')
+  return problems
+}
 export const token = (n = 24) => randomBytes(n).toString('hex')
 export const hash = (v) => createHash('sha256').update(v).digest('hex')
 export const ref = (prefix) => prefix + '-' + token(6).toUpperCase()
@@ -59,11 +71,61 @@ export class HTTPError extends Error {
 export function check(condition, message, status = 400) {
   if (!condition) throw new HTTPError(message, status)
 }
+// One structured JSON line per event. Callers pass field names and values that
+// are safe to retain: identifiers and statuses, never bodies, cookies or secrets.
+export function log(level, event, fields = {}) {
+  // Keep test output readable; set AI4BD_TEST_LOGS=1 to assert on log structure.
+  if (level === 'info' && e.NODE_ENV === 'test' && e.AI4BD_TEST_LOGS !== '1') return
+  const line = JSON.stringify({ level, event, time: new Date().toISOString(), ...fields })
+  ;(level === 'error' || level === 'warn' ? console.error : console.log)(line)
+}
+const recordsTable =
+  'CREATE TABLE IF NOT EXISTS ai4bd_records (kind TEXT NOT NULL,id TEXT NOT NULL,owner TEXT NOT NULL,body TEXT NOT NULL,changed BIGINT NOT NULL,PRIMARY KEY(kind,id))'
 const schema = [
-  'CREATE TABLE IF NOT EXISTS ai4bd_records (kind TEXT NOT NULL,id TEXT NOT NULL,owner TEXT NOT NULL,body TEXT NOT NULL,changed BIGINT NOT NULL,PRIMARY KEY(kind,id))',
   'CREATE INDEX IF NOT EXISTS ai4bd_owner ON ai4bd_records (kind,owner,changed)',
   'CREATE INDEX IF NOT EXISTS ai4bd_changed ON ai4bd_records (kind,changed)',
 ]
+// Versioned schema migrations. Every step must be idempotent and safe to re-run
+// against a database created by an earlier release (expand → verify → switch).
+// The applied versions are stored as a 'schema' record, so readiness can report
+// whether the running code matches the stored revision.
+export const schemaVersion = 1
+const migrations = [
+  {
+    version: 1,
+    name: 'record store, indexes and workspace directory',
+    async up(run, pg) {
+      for (const stmt of schema) await run(stmt)
+      if (pg) {
+        const [installed] = await run("SELECT to_regclass('ai4bd_workspace_directory') AS directory")
+        if (!installed.directory)
+          for (const stmt of workspaceSchema(true)) await run(stmt)
+      } else for (const stmt of workspaceSchema(false)) await run(stmt)
+    },
+  },
+]
+async function validateRecordsTable(run, pg) {
+  const rows = pg
+    ? await run("SELECT column_name AS name FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='ai4bd_records'")
+    : await run('PRAGMA table_info(ai4bd_records)')
+  const columns = rows.map((r) => r.name).sort().join(',')
+  if (columns !== 'body,changed,id,kind,owner')
+    throw new Error('Existing ai4bd_records table has an unexpected shape: ' + columns)
+}
+export async function migrate(repo, run, pg) {
+  // The version record lives in the record store, so create that table first.
+  await run(recordsTable)
+  await validateRecordsTable(run, pg)
+  const stored = (await repo.get('schema', 'version')) || { applied: [] }
+  const applied = stored.applied.map(Number)
+  for (const step of migrations) {
+    if (applied.includes(step.version)) continue
+    await step.up(run, pg)
+    applied.push(step.version)
+    await repo.set('schema', 'version', { version: Math.max(...applied), applied: [...applied].sort() })
+  }
+  return applied
+}
 function repository(run) {
   const unpack = (r) =>
     r
@@ -94,6 +156,20 @@ function repository(run) {
             ' ORDER BY changed DESC,id LIMIT ' +
             Number(limit),
           owner === undefined ? [kind] : [kind, owner],
+        )
+      ).map(unpack)
+    },
+    async listBy(kind, key, value, limit = 100000) {
+      // Scoped read by a JSON field (indexed on kind, filtered in the database)
+      // instead of loading every record of a kind into memory.
+      if (!/^[a-z_]{1,40}$/.test(key)) throw new Error('Invalid field name')
+      const prop = cfg.url
+        ? `(body::jsonb ->> '${key}')`
+        : `json_extract(body,'$.${key}')`
+      return (
+        await run(
+          `SELECT * FROM ai4bd_records WHERE kind=? AND ${prop}=? ORDER BY changed DESC,id LIMIT ${Number(limit)}`,
+          [kind, String(value)],
         )
       ).map(unpack)
     },
@@ -135,10 +211,25 @@ function repository(run) {
       await run('DELETE FROM ai4bd_records WHERE kind=? AND id=?', [kind, id])
     },
     async count(event) {
+      // One atomic statement per increment: concurrent callers cannot lose
+      // counts and page views never need the global write lock.
+      if (!/^[a-z_]{1,40}$/.test(event)) throw new Error('Invalid counter name')
       const day = new Date().toISOString().slice(0, 10),
-        r = (await this.get('counts', day)) || {}
-      r[event] = (r[event] || 0) + 1
-      await this.set('counts', day, r)
+        initial = JSON.stringify({ [event]: 1 })
+      await (cfg.url
+        ? run(
+            `INSERT INTO ai4bd_records (kind,id,owner,body,changed) VALUES ('counts',?,'',?,?)
+             ON CONFLICT(kind,id) DO UPDATE SET body=(jsonb_set(ai4bd_records.body::jsonb,ARRAY[?::text],
+               to_jsonb(COALESCE((ai4bd_records.body::jsonb->>(?::text))::int,0)+1)))::text`,
+            [day, initial, Date.now(), event, event],
+          )
+        : run(
+            `INSERT INTO ai4bd_records (kind,id,owner,body,changed) VALUES ('counts',?,'',?,?)
+             ON CONFLICT(kind,id) DO UPDATE SET body=json_set(ai4bd_records.body,'$.'
+               ||?,COALESCE(json_extract(ai4bd_records.body,'$.'
+               ||?),0)+1)`,
+            [day, initial, Date.now(), event, event],
+          ))
     },
     async cleanup() {
       for (const [kind, period] of [
@@ -191,10 +282,7 @@ async function init() {
     try {
       await sql.begin(async (q) => {
         await q.unsafe('SELECT pg_advisory_xact_lock(4563490)')
-        for (const stmt of schema) await q.unsafe(stmt)
-        const [installed] = await q.unsafe("SELECT to_regclass('ai4bd_workspace_directory') AS directory")
-        if (!installed.directory)
-          for (const stmt of workspaceSchema(true)) await q.unsafe(stmt)
+        await migrate(repository(run(q)), run(q), true)
         await run(q)(inferSql(true), [cfg.admin])
       })
     } catch (error) {
@@ -216,12 +304,10 @@ async function init() {
   const db = new DatabaseSync(cfg.file)
   connection = db
   db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;')
-  schema.forEach((s) => db.exec(s))
-  workspaceSchema(false).forEach(s => db.exec(s))
-  db.prepare(inferSql(false)).run(cfg.admin)
-  const repo = repository(async (sql, args = []) =>
-    db.prepare(sql).all(...args),
-  )
+  const run = (sql, args = []) => db.prepare(sql).all(...args)
+  const repo = repository(run)
+  await migrate(repo, run, false)
+  run(inferSql(false), [cfg.admin])
   let tail = Promise.resolve()
   const transaction = (fn) => {
     const p = tail.then(async () => {
@@ -265,23 +351,25 @@ export async function deliver(to, subject, text, key) {
     check(practice, 'Email delivery unavailable.', 503)
     return 'local'
   }
-  let ok = false
+  // The mail id doubles as the provider idempotency key, so a retried
+  // delivery cannot send the same message twice. Only ids and statuses are logged.
   try {
-    ok = (
-      await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        signal: AbortSignal.timeout(8500),
-        headers: {
-          Authorization: 'Bearer ' + e.RESEND_API_KEY,
-          'Content-Type': 'application/json',
-          'Idempotency-Key': key,
-        },
-        body: JSON.stringify({ from: e.MAIL_FROM, to: [to], subject, text }),
-      })
-    ).ok
-  } catch {}
-  check(ok, 'Email could not be sent. Try again later.', 503)
-  return 'sent'
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      signal: AbortSignal.timeout(8500),
+      headers: {
+        Authorization: 'Bearer ' + e.RESEND_API_KEY,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': key,
+      },
+      body: JSON.stringify({ from: e.MAIL_FROM, to: [to], subject, text }),
+    })
+    if (response.ok) return 'sent'
+    log('warn', 'mail_provider_rejected', { mail: key, status: response.status })
+  } catch (error) {
+    log('warn', 'mail_provider_unreachable', { mail: key, error: error.name })
+  }
+  check(false, 'Email could not be sent. Try again later.', 503)
 }
 export async function notify(db, email, subject, body) {
   const id = token(16)

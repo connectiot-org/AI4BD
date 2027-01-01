@@ -12,9 +12,11 @@
     "demo": "node scripts/demo.mjs",
     "preview": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
+    "scan:secrets": "node scripts/secret-scan.mjs",
     "course:install": "node scripts/install-course.mjs",
     "db:init": "node scripts/init.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:pg": "AI4BD_TEST_PG=1 node --test --test-concurrency=1 tests/*.test.mjs",
     "setup:neon": "node scripts/connect-neon.mjs",
     "check:live": "node scripts/live-check.mjs"
   },
